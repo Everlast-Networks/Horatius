@@ -1,12 +1,12 @@
 ![Horatius Banner Image](resources/images/banner.png)
 
 # Horatius
-Automated infrastructure and firewall security against AI threats.
+Automated server infrastructure and firewall security against AI threats.
 
 ## Executive Summary
-Horatius is an experimental Linux host firewall service by Everlast Networks. It checks published AI provider networks, applies address rules for these IPs through nftables, and then monitors local logs for abuse correlating with bots, scripts, and AI scraping.
+Horatius is an experimental Linux firewall software by Everlast Networks. It routinely checks AI provider networks and IP addresses, applies address rules for these IPs through nftables, and then monitors local logs for abuse correlating with bots, scripts, and AI scraping.
 
-**This is a public beta and pre-release for evaluation.** Use this in a sandbox environment only. No warranty or guarantee is provided or implied, however commercial support is available on request.
+**This is a public beta and pre-release for evaluation.** Use this in a sandbox environment only. No warranty or guarantee is provided or implied, however, commercial support is available on request.
 
 ## Quick-start
 Start by reviewing the [Debian guide](docs/RELEASE-beta1.md) for requirements, build steps, and software installation.
@@ -42,6 +42,10 @@ Checklist:
 - Run and check firewall checks after activation.
 - Confirm that the HTTP, SSH and network readers are connected.
 - Port monitoring requires firewall logs, and currently produces alerts only.
+
+## Operational diagram
+![Horatius Flowchart](resources/images/Horatius.drawio.png)
+
 
 ## Uninstall
 
