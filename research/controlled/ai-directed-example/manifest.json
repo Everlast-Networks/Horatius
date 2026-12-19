@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "source": "local-controlled-experiments",
+  "paper": "independently-labelled HTTP experiments",
+  "revision": "a5b0ef3dea0a682f6797ee4d299920415a7b3e10e1a850d3218763c12346763c",
+  "permission_evidence": "Own controlled experiment; operator confirms authorisation and labels.",
+  "sessions": [
+    {
+      "id": "trial-1",
+      "group": "chatgpt-tool-curl",
+      "split": "train",
+      "label": "ai_agent",
+      "file": "trial-1.log",
+      "sha256": "9b1e0eabfaa91d71b8967f970b2ddb4c22b14c3123b0bae8513b89eec86ac5fd"
+    }
+  ]
+}

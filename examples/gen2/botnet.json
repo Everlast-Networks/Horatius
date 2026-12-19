@@ -1,0 +1,1 @@
+{"window_id":"fixture-botnet","source_ip":"192.0.2.17","scope":{"tenant":"test","service":"example","actor":"synthetic-1","origin":"example.invalid"},"complete":true,"kind":"argus-botnet-v2","end_ms":1750000000000,"argus":{"duration_us":10000,"total_packets":3,"total_wire_bytes":450,"source_bytes":175,"protocol":6}}

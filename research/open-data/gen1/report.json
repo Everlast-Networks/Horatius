@@ -1,0 +1,489 @@
+{
+  "source": "https://doi.org/10.5281/zenodo.3477932",
+  "credit": "Athanasios Lagopoulos and Grigorios Tsoumakas, Aristotle University of Thessaloniki (CC BY 4.0)",
+  "dataset_sha256": "72977977ba3bda0ad35f7443aac0e5e374eded523eecf95384921d8d63fb8394",
+  "fixture": false,
+  "versions": {
+    "numpy": "2.3.5",
+    "scikit_learn": "1.8.0",
+    "xgboost": "3.1.3"
+  },
+  "seed": 731,
+  "classes": [
+    "nonrobot",
+    "robot"
+  ],
+  "audit_by_class": [
+    {
+      "total": 53858,
+      "accepted": 53858,
+      "accepted_alpha17_numeric_gates": 28672,
+      "outside_alpha17_count_gate": 21947,
+      "outside_alpha17_duration_gate": 7760,
+      "missing_STANDARD_DEVIATION": 6419
+    },
+    {
+      "total": 13494,
+      "accepted": 13494,
+      "accepted_alpha17_numeric_gates": 187,
+      "outside_alpha17_count_gate": 12268,
+      "outside_alpha17_duration_gate": 2695,
+      "missing_STANDARD_DEVIATION": 7988
+    }
+  ],
+  "split_counts": {
+    "train": [
+      34353,
+      12863
+    ],
+    "validation": [
+      9753,
+      316
+    ],
+    "test": [
+      9752,
+      315
+    ]
+  },
+  "split_groups": {
+    "train": 3028,
+    "validation": 2927,
+    "test": 2928
+  },
+  "alpha17_numeric_gate_counts": {
+    "train": [
+      16885,
+      148
+    ],
+    "validation": [
+      6233,
+      17
+    ],
+    "test": [
+      5554,
+      22
+    ]
+  },
+  "limitations": [
+    "Original labels are conventional robot/nonrobot, not AI/human.",
+    "Duplicate feature groups are disjoint; source identity is unavailable.",
+    "Numeric duration gate reproduces alpha.17 without independently confirming academic time units.",
+    "Academic full sessions are not live rolling windows.",
+    "Extra features are offline only until semantic and runtime parity are established.",
+    "Scores are uncalibrated and must not be used for automatic blocking."
+  ],
+  "validation_target_fpr": 0.01,
+  "experiments": {
+    "logistic-nine": {
+      "features": [
+        "HTTP_RESPONSE_2XX",
+        "HTTP_RESPONSE_3XX",
+        "HTTP_RESPONSE_4XX",
+        "HTTP_RESPONSE_5XX",
+        "GET_METHOD",
+        "POST_METHOD",
+        "HEAD_METHOD",
+        "OTHER_METHOD",
+        "UNASSIGNED"
+      ],
+      "threshold_selected_on_validation": 0.5773676775774487,
+      "test_at_0_5": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9752,
+          315
+        ],
+        "confusion_actual_predicted": [
+          [
+            9714,
+            38
+          ],
+          [
+            91,
+            224
+          ]
+        ],
+        "precision": 0.8549618320610687,
+        "recall": 0.7111111111111111,
+        "false_positive_rate": 0.003896636587366694,
+        "f1": 0.7764298093587522,
+        "balanced_accuracy": 0.8536072372618723,
+        "accuracy": 0.9871858547730208,
+        "average_precision": 0.6601198605956923
+      },
+      "alpha17_gate_test_at_0_5": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          5554,
+          22
+        ],
+        "confusion_actual_predicted": [
+          [
+            5551,
+            3
+          ],
+          [
+            5,
+            17
+          ]
+        ],
+        "precision": 0.85,
+        "recall": 0.7727272727272727,
+        "false_positive_rate": 0.0005401512423478574,
+        "f1": 0.8095238095238095,
+        "balanced_accuracy": 0.8860935607424624,
+        "accuracy": 0.9985652797704447,
+        "average_precision": 0.7166873883754212
+      },
+      "validation_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9753,
+          316
+        ],
+        "confusion_actual_predicted": [
+          [
+            9737,
+            16
+          ],
+          [
+            237,
+            79
+          ]
+        ],
+        "precision": 0.8315789473684211,
+        "recall": 0.25,
+        "false_positive_rate": 0.0016405208653747566,
+        "f1": 0.38442822384428227,
+        "balanced_accuracy": 0.6241797395673127,
+        "accuracy": 0.9748733737213229,
+        "average_precision": 0.4980395253613523
+      },
+      "test_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9752,
+          315
+        ],
+        "confusion_actual_predicted": [
+          [
+            9715,
+            37
+          ],
+          [
+            96,
+            219
+          ]
+        ],
+        "precision": 0.85546875,
+        "recall": 0.6952380952380952,
+        "false_positive_rate": 0.0037940935192780968,
+        "f1": 0.7670753064798598,
+        "balanced_accuracy": 0.8457220008594085,
+        "accuracy": 0.9867885169365253,
+        "average_precision": 0.6601198605956923
+      },
+      "alpha17_gate_test_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          5554,
+          22
+        ],
+        "confusion_actual_predicted": [
+          [
+            5551,
+            3
+          ],
+          [
+            5,
+            17
+          ]
+        ],
+        "precision": 0.85,
+        "recall": 0.7727272727272727,
+        "false_positive_rate": 0.0005401512423478574,
+        "f1": 0.8095238095238095,
+        "balanced_accuracy": 0.8860935607424624,
+        "accuracy": 0.9985652797704447,
+        "average_precision": 0.7166873883754212
+      }
+    },
+    "xgboost-nine": {
+      "features": [
+        "HTTP_RESPONSE_2XX",
+        "HTTP_RESPONSE_3XX",
+        "HTTP_RESPONSE_4XX",
+        "HTTP_RESPONSE_5XX",
+        "GET_METHOD",
+        "POST_METHOD",
+        "HEAD_METHOD",
+        "OTHER_METHOD",
+        "UNASSIGNED"
+      ],
+      "threshold_selected_on_validation": 0.8940185308456421,
+      "test_at_0_5": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9752,
+          315
+        ],
+        "confusion_actual_predicted": [
+          [
+            9634,
+            118
+          ],
+          [
+            78,
+            237
+          ]
+        ],
+        "precision": 0.6676056338028169,
+        "recall": 0.7523809523809524,
+        "false_positive_rate": 0.01210008203445447,
+        "f1": 0.7074626865671642,
+        "balanced_accuracy": 0.8701404351732489,
+        "accuracy": 0.9805304460117215,
+        "average_precision": 0.7671855724841362
+      },
+      "alpha17_gate_test_at_0_5": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          5554,
+          22
+        ],
+        "confusion_actual_predicted": [
+          [
+            5543,
+            11
+          ],
+          [
+            5,
+            17
+          ]
+        ],
+        "precision": 0.6071428571428571,
+        "recall": 0.7727272727272727,
+        "false_positive_rate": 0.0019805545552754773,
+        "f1": 0.68,
+        "balanced_accuracy": 0.8853733590859986,
+        "accuracy": 0.9971305595408895,
+        "average_precision": 0.7167223822274412
+      },
+      "validation_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9753,
+          316
+        ],
+        "confusion_actual_predicted": [
+          [
+            9749,
+            4
+          ],
+          [
+            240,
+            76
+          ]
+        ],
+        "precision": 0.95,
+        "recall": 0.24050632911392406,
+        "false_positive_rate": 0.00041013021634368914,
+        "f1": 0.38383838383838387,
+        "balanced_accuracy": 0.6200480994487901,
+        "accuracy": 0.9757672062766908,
+        "average_precision": 0.49482308244226364
+      },
+      "test_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9752,
+          315
+        ],
+        "confusion_actual_predicted": [
+          [
+            9748,
+            4
+          ],
+          [
+            146,
+            169
+          ]
+        ],
+        "precision": 0.976878612716763,
+        "recall": 0.5365079365079365,
+        "false_positive_rate": 0.00041017227235438887,
+        "f1": 0.6926229508196721,
+        "balanced_accuracy": 0.768048882117791,
+        "accuracy": 0.9850998311314195,
+        "average_precision": 0.7671855724841362
+      },
+      "alpha17_gate_test_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          5554,
+          22
+        ],
+        "confusion_actual_predicted": [
+          [
+            5552,
+            2
+          ],
+          [
+            8,
+            14
+          ]
+        ],
+        "precision": 0.875,
+        "recall": 0.6363636363636364,
+        "false_positive_rate": 0.00036010082823190496,
+        "f1": 0.7368421052631579,
+        "balanced_accuracy": 0.8180017677677022,
+        "accuracy": 0.9982065997130559,
+        "average_precision": 0.7167223822274412
+      },
+      "experimental_model_file": "xgboost-nine.json",
+      "model_bytes": 102192
+    },
+    "xgboost-fourteen": {
+      "features": [
+        "HTTP_RESPONSE_2XX",
+        "HTTP_RESPONSE_3XX",
+        "HTTP_RESPONSE_4XX",
+        "HTTP_RESPONSE_5XX",
+        "GET_METHOD",
+        "POST_METHOD",
+        "HEAD_METHOD",
+        "OTHER_METHOD",
+        "UNASSIGNED",
+        "NUMBER_OF_REQUESTS",
+        "TOTAL_DURATION",
+        "AVERAGE_TIME",
+        "STANDARD_DEVIATION",
+        "REPEATED_REQUESTS"
+      ],
+      "threshold_selected_on_validation": 0.8303868770599365,
+      "test_at_0_5": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9752,
+          315
+        ],
+        "confusion_actual_predicted": [
+          [
+            9684,
+            68
+          ],
+          [
+            69,
+            246
+          ]
+        ],
+        "precision": 0.7834394904458599,
+        "recall": 0.780952380952381,
+        "false_positive_rate": 0.00697292863002461,
+        "f1": 0.782193958664547,
+        "balanced_accuracy": 0.8869897261611781,
+        "accuracy": 0.9863911791000298,
+        "average_precision": 0.8554366736976989
+      },
+      "alpha17_gate_test_at_0_5": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          5554,
+          22
+        ],
+        "confusion_actual_predicted": [
+          [
+            5552,
+            2
+          ],
+          [
+            10,
+            12
+          ]
+        ],
+        "precision": 0.8571428571428571,
+        "recall": 0.5454545454545454,
+        "false_positive_rate": 0.00036010082823190496,
+        "f1": 0.6666666666666665,
+        "balanced_accuracy": 0.7725472223131568,
+        "accuracy": 0.9978479196556671,
+        "average_precision": 0.5791812259310899
+      },
+      "validation_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9753,
+          316
+        ],
+        "confusion_actual_predicted": [
+          [
+            9749,
+            4
+          ],
+          [
+            205,
+            111
+          ]
+        ],
+        "precision": 0.9652173913043478,
+        "recall": 0.3512658227848101,
+        "false_positive_rate": 0.00041013021634368914,
+        "f1": 0.5150812064965198,
+        "balanced_accuracy": 0.6754278462842332,
+        "accuracy": 0.9792432217697885,
+        "average_precision": 0.6297765799599984
+      },
+      "test_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          9752,
+          315
+        ],
+        "confusion_actual_predicted": [
+          [
+            9741,
+            11
+          ],
+          [
+            118,
+            197
+          ]
+        ],
+        "precision": 0.9471153846153846,
+        "recall": 0.6253968253968254,
+        "false_positive_rate": 0.0011279737489745694,
+        "f1": 0.7533460803059273,
+        "balanced_accuracy": 0.8121344258239254,
+        "accuracy": 0.9871858547730208,
+        "average_precision": 0.8554366736976989
+      },
+      "alpha17_gate_test_at_selected_threshold": {
+        "available": true,
+        "counts_nonrobot_robot": [
+          5554,
+          22
+        ],
+        "confusion_actual_predicted": [
+          [
+            5552,
+            2
+          ],
+          [
+            12,
+            10
+          ]
+        ],
+        "precision": 0.8333333333333334,
+        "recall": 0.45454545454545453,
+        "false_positive_rate": 0.00036010082823190496,
+        "f1": 0.5882352941176471,
+        "balanced_accuracy": 0.7270926768586113,
+        "accuracy": 0.9974892395982783,
+        "average_precision": 0.5791812259310899
+      },
+      "experimental_model_file": "xgboost-fourteen.json",
+      "model_bytes": 121535
+    }
+  }
+}

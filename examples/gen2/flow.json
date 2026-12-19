@@ -1,0 +1,1 @@
+{"window_id":"fixture-flow","source_ip":"192.0.2.17","scope":{"tenant":"test","service":"example","actor":"synthetic-1","origin":"example.invalid"},"complete":true,"kind":"iot-scan-v2","end_ms":1750000000000,"flow":{"counts":[2,1,1,0,0,1,0,1],"duration_us":100,"forward_payload":100,"reverse_payload":0}}

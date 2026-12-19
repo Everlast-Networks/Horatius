@@ -1,0 +1,32 @@
+{
+  "version": "0.1.0-alpha.6",
+  "ssh": {
+    "id": "HFR-SSH-000001",
+    "window_seconds": 300,
+    "minimum_requests": 5,
+    "ban_seconds": 900
+  },
+  "http": {
+    "id": "HFR-HTTP-000001",
+    "window_seconds": 60,
+    "minimum_requests": 20,
+    "minimum_unique_error_paths": 15,
+    "minimum_error_percent": 80,
+    "ban_seconds": 900
+  },
+  "scrape_candidate": {
+    "id": "HFR-SCRAPE-000001",
+    "window_seconds": 60,
+    "minimum_requests": 300,
+    "minimum_unique_success_paths": 100,
+    "ban_seconds": 0
+  },
+  "access_probe": {
+    "id": "HFR-HTTP-000002",
+    "window_seconds": 60,
+    "minimum_requests": 20,
+    "minimum_unique_error_paths": 12,
+    "minimum_error_percent": 70,
+    "ban_seconds": 0
+  }
+}

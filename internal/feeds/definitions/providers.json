@@ -1,0 +1,128 @@
+[
+  {
+    "ID": "openai.gptbot",
+    "URL": "https://openai.com/gptbot.json",
+    "Enforce": true
+  },
+  {
+    "ID": "openai.user",
+    "URL": "https://openai.com/chatgpt-user.json",
+    "Enforce": true
+  },
+  {
+    "ID": "openai.search",
+    "URL": "https://openai.com/searchbot.json",
+    "Enforce": true
+  },
+  {
+    "ID": "openai.connectors",
+    "URL": "https://openai.com/chatgpt-connectors.json",
+    "Enforce": true
+  },
+  {
+    "ID": "openai.ads",
+    "URL": "https://openai.com/adsbot.json",
+    "Enforce": true
+  },
+  {
+    "ID": "anthropic.bots",
+    "URL": "https://claude.com/crawling/bots.json",
+    "Enforce": true
+  },
+  {
+    "ID": "google.agent",
+    "URL": "https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json",
+    "Enforce": true
+  },
+  {
+    "ID": "anthropic.agent",
+    "URL": "https://claude.com/.well-known/sail",
+    "Enforce": true,
+    "Format": "sail-draft-00"
+  },
+  {
+    "ID": "perplexity.bot",
+    "URL": "https://www.perplexity.ai/perplexitybot.json",
+    "Enforce": true
+  },
+  {
+    "ID": "perplexity.user",
+    "URL": "https://www.perplexity.ai/perplexity-user.json",
+    "Enforce": true
+  },
+  {
+    "ID": "mistral.user",
+    "URL": "https://mistral.ai/mistralai-user-ips.json",
+    "Enforce": true
+  },
+  {
+    "ID": "mistral.index",
+    "URL": "https://mistral.ai/mistralai-index-ips.json",
+    "Enforce": true
+  },
+  {
+    "ID": "duckduckgo.assist",
+    "URL": "https://duckduckgo.com/duckassistbot.json",
+    "Enforce": true
+  },
+  {
+    "ID": "anthropic.connectors",
+    "URL": "https://platform.claude.com/docs/en/api/ip-addresses.md",
+    "Enforce": true,
+    "Format": "claude-outbound-md"
+  },
+  {
+    "ID": "microsoft.bing",
+    "URL": "https://www.bing.com/toolbox/bingbot.json",
+    "Enforce": false
+  },
+  {
+    "ID": "apple.bot",
+    "URL": "https://search.developer.apple.com/applebot.json",
+    "Enforce": false
+  },
+  {
+    "ID": "anthropic.api",
+    "URL": "https://platform.claude.com/docs/en/api/ip-addresses.md",
+    "Enforce": false,
+    "Format": "claude-inbound-md"
+  },
+  {
+    "ID": "amazon.bot",
+    "URL": "https://developer.amazon.com/amazonbot/ip-addresses/",
+    "Enforce": false,
+    "Format": "amazon-page"
+  },
+  {
+    "ID": "amazon.search",
+    "URL": "https://developer.amazon.com/amazonbot/searchbot-ip-addresses/",
+    "Enforce": false,
+    "Format": "amazon-page"
+  },
+  {
+    "ID": "amazon.user",
+    "URL": "https://developer.amazon.com/amazonbot/live-ip-addresses/",
+    "Enforce": false,
+    "Format": "amazon-page"
+  },
+  {
+    "ID": "google.common-crawlers",
+    "URL": "https://developers.google.com/static/crawling/ipranges/common-crawlers.json",
+    "Enforce": false
+  },
+  {
+    "ID": "google.special-crawlers",
+    "URL": "https://developers.google.com/static/crawling/ipranges/special-crawlers.json",
+    "Enforce": false
+  },
+  {
+    "ID": "google.user-triggered-fetchers",
+    "URL": "https://developers.google.com/static/crawling/ipranges/user-triggered-fetchers.json",
+    "Enforce": false
+  },
+  {
+    "ID": "google.user-triggered-fetchers-google",
+    "URL": "https://developers.google.com/static/crawling/ipranges/user-triggered-fetchers-google.json",
+    "Enforce": false
+  }
+]

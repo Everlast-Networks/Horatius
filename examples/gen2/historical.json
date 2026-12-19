@@ -1,0 +1,1 @@
+{"window_id":"fixture-historical","source_ip":"192.0.2.17","scope":{"tenant":"test","service":"example","actor":"synthetic-1","origin":"example.invalid"},"complete":true,"kind":"historical-robot-v2","end_ms":1750000000000,"ratios":[0.95,0,0.05,0,0.8,0.1,0.1,0,0]}

@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "source": "local-controlled-experiments",
+  "paper": "independently-labelled HTTP experiments",
+  "revision": "a5b0ef3dea0a682f6797ee4d299920415a7b3e10e1a850d3218763c12346763c",
+  "permission_evidence": "Own controlled experiment; operator confirms authorisation and labels.",
+  "sessions": [
+    {
+      "id": "urllib-1",
+      "group": "urllib",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "urllib-1.log",
+      "sha256": "cb0a2d0ea3cad26a394522679c75f4d3a870774a0193e01ba94bccb3017f4c23"
+    },
+    {
+      "id": "urllib-2",
+      "group": "urllib",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "urllib-2.log",
+      "sha256": "8aa73cb36b556f64331e82724bea2f6c698e553e49c6d96daaab82a3ce436606"
+    },
+    {
+      "id": "urllib-3",
+      "group": "urllib",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "urllib-3.log",
+      "sha256": "2a1d2b0c89e605c8be68a9a67636bc8a01f4c6e3e2819e5ed6989f23dcdb9dcf"
+    },
+    {
+      "id": "urllib-4",
+      "group": "urllib",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "urllib-4.log",
+      "sha256": "5219243fb0a9c70211bf12d66c2921160d0ccb1ccbaa0dc8eaeff0f088d664ee"
+    },
+    {
+      "id": "urllib-5",
+      "group": "urllib",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "urllib-5.log",
+      "sha256": "69edcda91e104797b05309621177bc9e9ad8b4f5eecb4d12d42b7ec131de66a9"
+    },
+    {
+      "id": "curl-1",
+      "group": "curl",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "curl-1.log",
+      "sha256": "14b55f587da7f3330d3c84285a2dc0ad65a8f77b6593390c10e6cf87a7b77637"
+    },
+    {
+      "id": "curl-2",
+      "group": "curl",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "curl-2.log",
+      "sha256": "d98af043e1c0796508073afd4b285fad2b0f1504db13d26e123cc2853d6d648d"
+    },
+    {
+      "id": "curl-3",
+      "group": "curl",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "curl-3.log",
+      "sha256": "d3479bc5860653bcf0d0d0dcb5b87fcfb16dadfe3cc2c4a8310a0f2ecd6f1528"
+    },
+    {
+      "id": "curl-4",
+      "group": "curl",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "curl-4.log",
+      "sha256": "68d783ef96d437d73d66778b74ee0f60c620a13478b9ad92e594976742afa27a"
+    },
+    {
+      "id": "curl-5",
+      "group": "curl",
+      "split": "train",
+      "label": "conventional_bot",
+      "file": "curl-5.log",
+      "sha256": "873e2b8200c6a98c5c3da843c99321ecc90522f2b5cd88acf0fcfb4dbf51f06f"
+    },
+    {
+      "id": "http-client-1",
+      "group": "http-client",
+      "split": "test",
+      "label": "conventional_bot",
+      "file": "http-client-1.log",
+      "sha256": "e752b1898855368e69181715078301c4356094d10899ae09c0611a2f9d3efce6"
+    },
+    {
+      "id": "http-client-2",
+      "group": "http-client",
+      "split": "test",
+      "label": "conventional_bot",
+      "file": "http-client-2.log",
+      "sha256": "c4613db889f26255e0cd621929aa0105a2fa30c2ec49de87a0839910122d7d7c"
+    },
+    {
+      "id": "http-client-3",
+      "group": "http-client",
+      "split": "test",
+      "label": "conventional_bot",
+      "file": "http-client-3.log",
+      "sha256": "e3d1f1e828ba3942b01a7b459bbe1476d3256c3c647b3ee6cbf082a391b06b2d"
+    },
+    {
+      "id": "wget-1",
+      "group": "wget",
+      "split": "test",
+      "label": "conventional_bot",
+      "file": "wget-1.log",
+      "sha256": "f1c12284e426beb8d60889d0ee5f8ef718c36a080ef11f422d04c998746464d8"
+    },
+    {
+      "id": "wget-2",
+      "group": "wget",
+      "split": "test",
+      "label": "conventional_bot",
+      "file": "wget-2.log",
+      "sha256": "43b920ad065cf2d63db1bc9b87308c7ee025fb7f95781fe1e78c54367b687dae"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+[Unit]
+Description=Everlast Networks Horatius monitoring (no firewall changes)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=en-horatius
+Group=en-horatius
+SupplementaryGroups=adm systemd-journal
+ExecStart=/usr/local/sbin/en-horatiusd -dry-run -config /etc/en-horatius/en-horatius.conf
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+StateDirectory=en-horatius
+StateDirectoryMode=0700
+LogsDirectory=en-horatius
+LogsDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=yes
+LockPersonality=yes
+Environment=PATH=/usr/sbin:/usr/bin:/sbin:/bin
+[Install]
+WantedBy=multi-user.target

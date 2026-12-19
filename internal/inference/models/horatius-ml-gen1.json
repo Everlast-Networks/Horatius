@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "aristotle-automation-logistic-v1",
+  "source": "https://doi.org/10.5281/zenodo.3477932",
+  "credit": "Athanasios Lagopoulos and Grigorios Tsoumakas, Aristotle University of Thessaloniki; Web robot detection - Server logs (CC BY 4.0).",
+  "dataset_sha256": "72977977ba3bda0ad35f7443aac0e5e374eded523eecf95384921d8d63fb8394",
+  "features": [
+    "HTTP_RESPONSE_2XX",
+    "HTTP_RESPONSE_3XX",
+    "HTTP_RESPONSE_4XX",
+    "HTTP_RESPONSE_5XX",
+    "GET_METHOD",
+    "POST_METHOD",
+    "HEAD_METHOD",
+    "OTHER_METHOD",
+    "UNASSIGNED"
+  ],
+  "weights": [
+    -4.549083091360393,
+    0.759288435078612,
+    2.595780786870919,
+    -3.1377864996100753,
+    -1.5837410972222685,
+    0.1749133979391016,
+    -1.3641110176678803,
+    -0.17365318350543674,
+    -0.0036075716480438603,
+    5.865095149665031
+  ],
+  "training_count_nonrobot_robot": [
+    34353,
+    12863
+  ],
+  "test_count_nonrobot_robot": [
+    9752,
+    315
+  ],
+  "confusion_actual_predicted": [
+    [
+      9714,
+      38
+    ],
+    [
+      91,
+      224
+    ]
+  ],
+  "excluded_rows": 10069,
+  "calibrated": false
+}

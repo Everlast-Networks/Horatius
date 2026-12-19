@@ -1,0 +1,14 @@
+CTU-13, Czech Technical University in Prague, Stratosphere Laboratory.
+Sebastian Garcia, Martin Grill, Jan Stiborek and Alejandro Zunino,
+An empirical comparison of botnet detection methods, Computers & Security
+45 (2014), pp. 100-123. DOI: 10.1016/j.cose.2014.05.011.
+
+Dataset: https://www.stratosphereips.org/datasets-ctu13
+Publisher licence: Creative Commons Attribution 2.0 (CC BY 2.0).
+Legal code: https://creativecommons.org/licenses/by/2.0/legalcode
+Publisher statement: https://mcfp.felk.cvut.cz/publicDatasets/CTU-13-Dataset/README.md
+
+Horatius selects and transforms the published labelled bidirectional flow records.
+The archive contains no third-party capture, malware executable or packet payload.
+The source identifiers and measurements are used for research only.
+No endorsement by the researchers or their institutions is implied.

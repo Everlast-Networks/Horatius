@@ -1,0 +1,10 @@
+[Unit]
+Description=Horatius local firewall control socket
+[Socket]
+ListenStream=/run/en-horatius-firewall.sock
+SocketUser=root
+SocketGroup=en-horatius
+SocketMode=0660
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target

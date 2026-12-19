@@ -1,0 +1,20 @@
+[Unit]
+Description=Horatius restricted firewall broker
+[Service]
+ExecStart=/usr/local/libexec/en-horatius-helper
+User=root
+Group=root
+UMask=0077
+StateDirectory=en-horatius-firewall
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictSUIDSGID=yes
+LockPersonality=yes

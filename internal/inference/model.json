@@ -1,0 +1,62 @@
+{
+  "id": "horatius-research-02",
+  "schema": 1,
+  "kind": "research-informed-evidence-rules",
+  "calibrated": false,
+  "source": "https://arxiv.org/html/2606.20910v2",
+  "published_agent_ua_modes": [
+    "edge",
+    "headless-chrome",
+    "headless-chrome",
+    "headless-chrome",
+    "headless-chrome",
+    "chrome"
+  ],
+  "minimum_automation_rate_hz": 2,
+  "minimum_distinct_ratio": 0.75,
+  "minimum_error_ratio": 0.8,
+  "minimum_adaptive_transitions": 5,
+  "source_table": "III",
+  "published_header_profiles": [
+    {
+      "name": "AutoGen",
+      "ch_headless_rate": 0.93,
+      "language_present_rate": 0.03
+    },
+    {
+      "name": "Browser Use",
+      "ch_headless_rate": 0,
+      "language_present_rate": 1
+    },
+    {
+      "name": "Claude",
+      "ch_headless_rate": 1,
+      "language_present_rate": 0
+    },
+    {
+      "name": "Gemini",
+      "ch_headless_rate": 1,
+      "language_present_rate": 0
+    },
+    {
+      "name": "ChatGPT",
+      "ch_headless_rate": 1,
+      "language_present_rate": 0
+    },
+    {
+      "name": "Skyvern",
+      "ch_headless_rate": 0,
+      "language_present_rate": 1
+    }
+  ],
+  "reference_distance_limit": 0.15,
+  "sequence_analysis": {
+    "schema": 1,
+    "minimum_namespaces": 3,
+    "minimum_success_transitions": 6,
+    "minimum_endpoint_novelty": 0.75,
+    "minimum_target_paths": 2,
+    "minimum_header_samples": 8,
+    "minimum_header_coverage": 0.8
+  }
+}

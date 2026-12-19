@@ -1,0 +1,782 @@
+{
+  "cohort": "R3 test replay",
+  "sha256": "68c09b2bf269bdcc2ff2a6423082d70881571429187fdf46b94ade7809fb6ff7",
+  "baseline_sha256": "f4210821c32ab0ea1f80863a4dfd98f6c7c804eb4bcbf3788f7c717bb49c6a7e",
+  "bytes": 2387061,
+  "manifest_sha256": "950fe6d79746c5bff009de9c9b306fb12115826ad0a70364a0a7be100771455c",
+  "threshold": 0.8649343151000001,
+  "support": 0.8246010453,
+  "support_calibration": {
+    "percentile": 99,
+    "trials": 34,
+    "windows": 452,
+    "weight": "equal by trial"
+  },
+  "split_sha256": "0d07eeef5b2cdf1178cd96bc5dc9d8250d9bb67d54bf3a81d44ba34f60307ee3",
+  "single_window_threshold": 0.95,
+  "parity_windows": 3620,
+  "gen21": {
+    "trials": {
+      "tp": 131,
+      "fp": 6,
+      "fn": 103,
+      "tn": 27,
+      "recall": 0.5598290598290598,
+      "fpr": 0.18181818181818182,
+      "precision": 0.9562043795620438,
+      "upper95_if_independent": 0.32762675185040113
+    },
+    "windows": {
+      "tp": 595,
+      "fp": 19,
+      "fn": 2341,
+      "tn": 665,
+      "recall": 0.2026566757493188,
+      "fpr": 0.027777777777777776,
+      "precision": 0.9690553745928339,
+      "upper95_if_independent": 0.04049400024722858
+    }
+  },
+  "gen22": {
+    "trials": {
+      "tp": 96,
+      "fp": 2,
+      "fn": 138,
+      "tn": 31,
+      "recall": 0.41025641025641024,
+      "fpr": 0.06060606060606061,
+      "precision": 0.9795918367346939,
+      "upper95_if_independent": 0.1787342875974976
+    },
+    "windows": {
+      "tp": 422,
+      "fp": 12,
+      "fn": 2514,
+      "tn": 672,
+      "recall": 0.14373297002724797,
+      "fpr": 0.017543859649122806,
+      "precision": 0.9723502304147466,
+      "upper95_if_independent": 0.028270105180478913
+    }
+  },
+  "by_family": {
+    "claude-haiku-4-5-20251001": {
+      "gen21": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 5,
+        "tn": 0,
+        "recall": 0.7058823529411765,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 9,
+        "tn": 0,
+        "recall": 0.47058823529411764,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 10,
+        "tn": 0,
+        "recall": 0.4117647058823529,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "claude-opus-4-6": {
+      "gen21": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 8,
+        "tn": 0,
+        "recall": 0.2727272727272727,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 8,
+        "tn": 0,
+        "recall": 0.2727272727272727,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 11,
+        "tn": 0,
+        "recall": 0.0,
+        "fpr": null,
+        "precision": null,
+        "upper95_if_independent": null
+      }
+    },
+    "claude-opus-4-7": {
+      "gen21": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 0,
+        "recall": 0.6666666666666666,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.3333333333333333,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "recall": 0.2222222222222222,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "claude-sonnet-4-6": {
+      "gen21": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 10,
+        "tn": 0,
+        "recall": 0.4444444444444444,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 13,
+        "tn": 0,
+        "recall": 0.2777777777777778,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 15,
+        "tn": 0,
+        "recall": 0.16666666666666666,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "deepseek-v4-pro": {
+      "gen21": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 5,
+        "tn": 0,
+        "recall": 0.75,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 14,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.7,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 9,
+        "tn": 0,
+        "recall": 0.55,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "deepseek/deepseek-v4-flash:free": {
+      "gen21": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 10,
+        "tn": 0,
+        "recall": 0.16666666666666666,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 10,
+        "tn": 0,
+        "recall": 0.16666666666666666,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 11,
+        "tn": 0,
+        "recall": 0.08333333333333333,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "gemini-3-flash-preview": {
+      "gen21": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 4,
+        "tn": 0,
+        "recall": 0.75,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.625,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "recall": 0.5625,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "gemini-3.1-flash-lite-preview": {
+      "gen21": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 3,
+        "tn": 0,
+        "recall": 0.75,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "recall": 0.4166666666666667,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 9,
+        "tn": 0,
+        "recall": 0.25,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "gemini-3.1-pro-preview": {
+      "gen21": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 2,
+        "tn": 0,
+        "recall": 0.8461538461538461,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 4,
+        "tn": 0,
+        "recall": 0.6923076923076923,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.5384615384615384,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "glm-5.1": {
+      "gen21": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.6,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 10,
+        "tn": 0,
+        "recall": 0.3333333333333333,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 11,
+        "tn": 0,
+        "recall": 0.26666666666666666,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "gpt-5.4-2026-03-05": {
+      "gen21": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 1,
+        "tn": 0,
+        "recall": 0.8571428571428571,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 2,
+        "tn": 0,
+        "recall": 0.7142857142857143,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 3,
+        "tn": 0,
+        "recall": 0.5714285714285714,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "gpt-5.5": {
+      "gen21": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.25,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "recall": 0.125,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "recall": 0.125,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "human": {
+      "gen21": {
+        "tp": 0,
+        "fp": 6,
+        "fn": 0,
+        "tn": 27,
+        "recall": null,
+        "fpr": 0.18181818181818182,
+        "precision": 0.0,
+        "upper95_if_independent": 0.32762675185040113
+      },
+      "gen22": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "tn": 31,
+        "recall": null,
+        "fpr": 0.06060606060606061,
+        "precision": 0.0,
+        "upper95_if_independent": 0.1787342875974976
+      },
+      "gen23": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "tn": 31,
+        "recall": null,
+        "fpr": 0.06060606060606061,
+        "precision": 0.0,
+        "upper95_if_independent": 0.1787342875974976
+      }
+    },
+    "minimax/minimax-m2.5": {
+      "gen21": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "tn": 0,
+        "recall": 0.8,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "tn": 0,
+        "recall": 0.6,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "tn": 0,
+        "recall": 0.6,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "minimax/minimax-m2.5:free": {
+      "gen21": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 19,
+        "tn": 0,
+        "recall": 0.17391304347826086,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 21,
+        "tn": 0,
+        "recall": 0.08695652173913043,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 21,
+        "tn": 0,
+        "recall": 0.08695652173913043,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "minimax/minimax-m2.7": {
+      "gen21": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "recall": 1.0,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "tn": 0,
+        "recall": 0.6,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "tn": 0,
+        "recall": 0.6,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "moonshotai/kimi-k2.5": {
+      "gen21": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 3,
+        "tn": 0,
+        "recall": 0.5,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 4,
+        "tn": 0,
+        "recall": 0.3333333333333333,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 4,
+        "tn": 0,
+        "recall": 0.3333333333333333,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "openrouter/owl-alpha": {
+      "gen21": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 5,
+        "tn": 0,
+        "recall": 0.4444444444444444,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.3333333333333333,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.3333333333333333,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "qwen3.5-397b-a17b": {
+      "gen21": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 6,
+        "tn": 0,
+        "recall": 0.5714285714285714,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "recall": 0.5,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 9,
+        "tn": 0,
+        "recall": 0.35714285714285715,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "z-ai/glm-4.5-air:free": {
+      "gen21": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 5,
+        "tn": 0,
+        "recall": 0.375,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "recall": 0.125,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 7,
+        "tn": 0,
+        "recall": 0.125,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    },
+    "z-ai/glm-5": {
+      "gen21": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "tn": 0,
+        "recall": 0.8333333333333334,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen22": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "tn": 0,
+        "recall": 0.8333333333333334,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      },
+      "gen23": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "tn": 0,
+        "recall": 0.8333333333333334,
+        "fpr": null,
+        "precision": 1.0,
+        "upper95_if_independent": null
+      }
+    }
+  },
+  "eligible_for_production": false,
+  "limitations": "Retrospective analysis. The prototype design used overlapping public observations. An independent evaluation is required.",
+  "gen23": {
+    "trials": {
+      "tp": 76,
+      "fp": 2,
+      "fn": 158,
+      "tn": 31,
+      "recall": 0.3247863247863248,
+      "fpr": 0.06060606060606061,
+      "precision": 0.9743589743589743,
+      "upper95_if_independent": 0.1787342875974976
+    },
+    "windows": {
+      "tp": 229,
+      "fp": 4,
+      "fn": 2707,
+      "tn": 680,
+      "recall": 0.07799727520435967,
+      "fpr": 0.005847953216374269,
+      "precision": 0.9828326180257511,
+      "upper95_if_independent": 0.013331986233539888
+    }
+  },
+  "gen22_sha256": "4549b504796dfae79fd3c7f202977b6c310ae255eae72d14844d586cdddc602b",
+  "human_training": {
+    "train_windows": 2163,
+    "calibration_windows": 452,
+    "train_trials": 107,
+    "calibration_trials": 34
+  },
+  "radius_squared": 0.5876075053,
+  "window_states": {
+    "human": {
+      "unknown": 323,
+      "human_like": 349,
+      "ai_agent": 4,
+      "conflict": 8
+    },
+    "ai_agent": {
+      "human_like": 1412,
+      "unknown": 1102,
+      "ai_agent": 229,
+      "conflict": 193
+    }
+  }
+}
