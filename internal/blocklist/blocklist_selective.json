@@ -10,8 +10,16 @@
           "reference": "https://www.ic3.gov/CSA/2026/261113.pdf"
         },
         {
+          "publisher": "Microsoft",
+          "reference": "https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/"
+        },
+        {
           "publisher": "Sophos",
           "reference": "https://www.sophos.com/en-us/blog/backstage-at-an-artex-financial-campaign"
+        },
+        {
+          "publisher": "Wiz",
+          "reference": "https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks"
         }
       ],
       "ips": [
@@ -21,7 +29,207 @@
         "178.16.54.129",
         "31.77.229.35",
         "85.202.161.25",
-        "45.249.89.172"
+        "45.249.89.172",
+        "68.68.250.114",
+        "192.238.246.157",
+        "104.207.150.173"
+      ]
+    },
+    {
+      "shortname": "ConnectWise campaign sign-ins and Graph API",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "FBI",
+          "reference": "https://www.ic3.gov/CSA/2026/261113.pdf"
+        }
+      ],
+      "ips": [
+        "144.172.64.60",
+        "144.172.64.99",
+        "144.172.64.128"
+      ]
+    },
+    {
+      "shortname": "Graph API transient VPN October 2026",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "FBI",
+          "reference": "https://www.ic3.gov/CSA/2026/261113.pdf"
+        }
+      ],
+      "ips": [
+        "187.15.88.186",
+        "187.15.90.217",
+        "187.15.89.186"
+      ]
+    },
+    {
+      "shortname": "South Korea financial campaign proxies",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "FBI",
+          "reference": "https://www.ic3.gov/CSA/2026/261113.pdf"
+        }
+      ],
+      "ips": [
+        "101.53.80.20",
+        "205.214.59.31",
+        "124.155.252.63",
+        "154.201.79.246",
+        "23.248.249.90",
+        "23.158.220.98",
+        "103.248.148.84",
+        "203.160.133.172",
+        "209.209.85.38"
+      ]
+    },
+    {
+      "shortname": "Storm-3358 WISP C2",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "FBI",
+          "reference": "https://www.ic3.gov/CSA/2026/261113.pdf"
+        },
+        {
+          "publisher": "Microsoft",
+          "reference": "https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/"
+        }
+      ],
+      "ips": [
+        "199.19.95.66",
+        "199.19.95.67",
+        "199.19.95.68"
+      ]
+    },
+    {
+      "shortname": "Storm-3358 C2",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "FBI",
+          "reference": "https://www.ic3.gov/CSA/2026/261113.pdf"
+        },
+        {
+          "publisher": "Microsoft",
+          "reference": "https://www.microsoft.com/en-us/security/blog/2026/11/06/artex-abuse-expands-as-cybercriminals-target-financial-sector/"
+        }
+      ],
+      "ips": [
+        "85.11.167.52"
+      ]
+    },
+    {
+      "shortname": "Wiz - stolen credential activity",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "Wiz",
+          "reference": "https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks"
+        }
+      ],
+      "ips": [
+        "192.236.187.90",
+        "104.223.50.72",
+        "107.172.5.167",
+        "107.173.104.66",
+        "130.94.102.111",
+        "130.94.103.64",
+        "130.94.109.218",
+        "38.60.171.222",
+        "172.86.80.80",
+        "172.86.82.159",
+        "172.86.82.160",
+        "172.86.82.161",
+        "172.86.82.163",
+        "172.86.82.164",
+        "172.86.82.178",
+        "172.86.82.179",
+        "118.107.19.99",
+        "137.220.202.200",
+        "134.122.173.40",
+        "134.122.163.240",
+        "143.92.37.131",
+        "68.166.169.20",
+        "134.222.209.136",
+        "129.80.215.35",
+        "129.121.162.36",
+        "43.172.40.251",
+        "129.226.56.74",
+        "142.86.89.21",
+        "168.143.104.44",
+        "103.27.80.145",
+        "216.203.20.186",
+        "66.179.31.32",
+        "8.208.101.210",
+        "8.222.148.117",
+        "47.79.40.236",
+        "47.84.82.39",
+        "47.79.89.122",
+        "58.243.42.153",
+        "123.116.51.114",
+        "5.181.181.168",
+        "37.77.150.119",
+        "45.76.225.196",
+        "72.57.131.24",
+        "149.255.35.138",
+        "154.86.0.28",
+        "157.22.126.128",
+        "162.251.248.190",
+        "166.0.23.89",
+        "180.178.51.150",
+        "187.77.250.192",
+        "194.59.30.231",
+        "199.19.77.84",
+        "45.199.130.250",
+        "111.223.247.165",
+        "45.38.20.153",
+        "85.193.69.250",
+        "82.29.53.185"
+      ]
+    },
+    {
+      "shortname": "Wiz - credential activity and probing",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "Wiz",
+          "reference": "https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks"
+        }
+      ],
+      "ips": [
+        "2.26.225.135",
+        "109.238.87.4",
+        "111.223.247.202",
+        "130.94.108.151",
+        "161.77.116.139",
+        "185.87.121.140",
+        "45.199.130.245",
+        "2.26.226.17",
+        "2.26.225.235",
+        "134.122.173.60",
+        "130.94.103.197",
+        "76.13.169.197",
+        "82.29.131.60",
+        "130.94.35.151"
+      ]
+    },
+    {
+      "shortname": "VAPOR PANDA",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "CrowdStrike",
+          "reference": "https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/"
+        }
+      ],
+      "ips": [
+        "45.153.126.223",
+        "89.46.234.50",
+        "192.121.47.20"
       ]
     }
   ]
