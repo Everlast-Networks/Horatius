@@ -6,6 +6,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
+	"slices"
 	"strings"
 )
 
@@ -17,7 +18,7 @@ func (wizard *setupModel) openLimits() tea.Cmd {
 			input.Prompt = fmt.Sprintf("%-22s ", spec.Label)
 			input.Width = 10
 			input.CharLimit = 8
-			input.SetValue(spec.Default)
+			input.SetValue(spec.Initial(wizard.cfg.Detection))
 			wizard.inputs = append(wizard.inputs, input)
 		}
 	}
@@ -39,6 +40,26 @@ func (wizard setupModel) values() []string {
 func (wizard setupModel) editLimits(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if keyMsg, ok := msg.(tea.KeyMsg); ok {
 		wizard.notice = ""
+		if config.ActionLimits()[wizard.field].IsAction() {
+			field := &wizard.inputs[wizard.field]
+			choices := []string{"off", "observe", "block"}
+			index := slices.Index(choices, field.Value())
+			switch keyMsg.String() {
+			case "left", "right", " ":
+				delta := 1
+				if keyMsg.String() == "left" {
+					delta = 2
+				}
+				field.SetValue(choices[(index+delta)%3])
+				return wizard, nil
+			case "1", "2", "3":
+				field.SetValue(choices[keyMsg.String()[0]-'1'])
+				return wizard, nil
+			case "up", "down", "tab", "shift+tab", "enter", "ctrl+s":
+			default:
+				return wizard, nil
+			}
+		}
 		step := 0
 		switch keyMsg.String() {
 		case "up", "shift+tab":
@@ -71,6 +92,9 @@ func (wizard setupModel) editLimits(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (wizard setupModel) limitsView() string {
 	lines := []string{wizard.heading(), "Durations use s, m or h. Ctrl+U clears."}
+	if config.ActionLimits()[wizard.field].IsAction() {
+		lines[1] = "←→  1 Off   2 Observe   3 Block"
+	}
 	visible := min(len(wizard.inputs), wizard.height-8)
 	start := max(0, min(wizard.field-visible/2, len(wizard.inputs)-visible))
 	for _, input := range wizard.inputs[start : start+visible] {
@@ -93,6 +117,9 @@ func (wizard setupModel) finish() (tea.Model, tea.Cmd) {
 	}
 	if wizard.choice == 0 && wizard.policy.Outbound == "custom" {
 		plan += "#ports=" + config.PortList(wizard.cfg.OutboundTCP) + ":" + config.PortList(wizard.cfg.OutboundUDP)
+	}
+	if wizard.choice == 0 {
+		plan += "#extended=" + extendedModes[wizard.extended]
 	}
 	wizard.result = []string{"observe", wizard.inferenceMode, plan}
 	if wizard.choice == 0 {

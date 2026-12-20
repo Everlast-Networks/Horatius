@@ -16,6 +16,7 @@ import (
 	"syscall"
 	"time"
 
+	"en-horatius/internal/blocklist"
 	"en-horatius/internal/config"
 	"en-horatius/internal/firewall"
 )
@@ -121,10 +122,17 @@ func Validate(policy firewall.Policy, cfg config.Config, now time.Time) (firewal
 		if cfg.Detection.Enforcement == "observe" || (cfg.Detection.Enforcement != "" && !cfg.Detection.Enabled) || (ban.Scope == "http" && cfg.HTTPMode == "observe") {
 			return firewall.Policy{}, fmt.Errorf("Temporary bans are disabled by configuration")
 		}
-		if !ban.IP.IsValid() || ban.IP.Is4In6() || !ban.IP.IsGlobalUnicast() || (ban.Scope != "ssh" && ban.Scope != "http") || ban.Expiry.After(now.Add(7*24*time.Hour)) {
+		networkAllowed := ban.Scope == "network" && cfg.Enforce && cfg.Detection.Enabled && cfg.Detection.Enforcement == "automatic" && cfg.Detection.PortScan.Enabled && cfg.Detection.BlockPorts
+		if !ban.IP.IsValid() || ban.IP.Is4In6() || !ban.IP.IsGlobalUnicast() || (ban.Scope != "ssh" && ban.Scope != "http" && !networkAllowed) || ban.Expiry.After(now.Add(7*24*time.Hour)) {
 			return firewall.Policy{}, fmt.Errorf("invalid temporary ban")
 		}
 	}
+	// Only the trusted configuration and compiled snapshot supply permanent additions.
+	extended, err := blocklist.Prefixes(cfg.Extended)
+	if err != nil {
+		return firewall.Policy{}, err
+	}
+	policy.Extended = extended
 	policy.Protected = cfg.Exceptions()
 	policy.SSHPorts = cfg.SSHPorts
 	policy.HTTPPorts = cfg.HTTPPorts

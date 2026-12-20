@@ -91,7 +91,7 @@ func TestSetupDefaultAndObserve(test *testing.T) {
 }
 
 func TestSetupDefaultStartsApprovalReview(test *testing.T) {
-	wizard := pressSetup(newSetup(config.Config{}), tea.KeyEnter, tea.KeyEnter)
+	wizard := pressSetup(newSetup(config.Config{AIEnabled: true}), tea.KeyEnter, tea.KeyEnter, tea.KeyEnter)
 	if wizard.page != "outbound" || wizard.policy.Outbound != "off" {
 		test.Fatal(wizard.page, wizard.policy.Outbound)
 	}

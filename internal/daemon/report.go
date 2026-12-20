@@ -53,10 +53,13 @@ func summarisePolicy(cfg config.Config, live bool, values map[string]string) str
 		return "Monitoring only. No Horatius firewall restrictions are being applied."
 	}
 	parts := []string{"Firewall active."}
+	if cfg.Extended != "" && cfg.Extended != "none" {
+		parts = append(parts, "Inbound blocklist "+cfg.Extended+".")
+	}
 	if !cfg.AIEnabled {
 		parts = append(parts, "Provider updates off.")
 	} else {
-		parts = append(parts, "Provider ranges "+values["firewall_policy_prefixes"]+".")
+		parts = append(parts, "Provider ranges "+values["ai_eligible_prefixes"]+".")
 		sync := values["ai_sync"]
 		if !strings.HasPrefix(sync, "cycle complete:") {
 			parts = append(parts, "Provider sync pending.")
@@ -80,7 +83,7 @@ func summarisePolicy(cfg config.Config, live bool, values map[string]string) str
 			if service == "ssh" && cfg.Detection.SSH.Enabled {
 				action = "failure rules enabled"
 			}
-			if service == "http" && cfg.HTTPMode == "direct" && (cfg.Detection.Enumeration.Enabled || cfg.Detection.Authentication.Enabled || cfg.Detection.Access.Enabled || cfg.Detection.Identity.Enabled && (cfg.Detection.Identity.DenyClaims || cfg.Detection.Identity.DenyCanary) || canRestrictInferrenceProbes(cfg, false)) {
+			if service == "http" && cfg.HTTPMode == "direct" && (cfg.Detection.Sensitive.Enabled && cfg.Detection.BlockSensitive || cfg.Detection.Bulk.Enabled && cfg.Detection.BlockBulk || cfg.Detection.Enumeration.Enabled || cfg.Detection.Authentication.Enabled || cfg.Detection.Access.Enabled || cfg.Detection.Identity.Enabled && (cfg.Detection.Identity.DenyClaims || cfg.Detection.Identity.DenyCanary) || canRestrictInferrenceProbes(cfg, false)) {
 				action = "restriction rules enabled"
 			}
 		}
@@ -88,7 +91,11 @@ func summarisePolicy(cfg config.Config, live bool, values map[string]string) str
 	}
 	if cfg.Detection.PortScan.Enabled {
 		if strings.HasPrefix(values["network_health"], "Reader connected.") {
-			parts = append(parts, "Port monitoring active. Alerts only.")
+			if allowRestriction(cfg, "network", "HFR-NET-000001") {
+				parts = append(parts, "Port scan restrictions active.")
+			} else {
+				parts = append(parts, "Port monitoring active. Alerts only.")
+			}
 		} else {
 			parts = append(parts, "Port monitoring awaiting logs.")
 		}
@@ -100,7 +107,7 @@ func summarisePolicy(cfg config.Config, live bool, values map[string]string) str
 }
 
 func reportCoverage(stateDB *store.State, cfg config.Config, live bool) {
-	rows, err := stateDB.DB.Query("SELECT key,value FROM status WHERE key IN ('firewall_policy_prefixes','ai_sync','http_health','ssh_health','network_health','inference_health','detector_health')")
+	rows, err := stateDB.DB.Query("SELECT key,value FROM status WHERE key IN ('ai_eligible_prefixes','ai_sync','http_health','ssh_health','network_health','inference_health','detector_health')")
 	if err != nil {
 		return
 	}
@@ -113,10 +120,20 @@ func reportCoverage(stateDB *store.State, cfg config.Config, live bool) {
 
 func allowRestriction(cfg config.Config, scope, id string) bool {
 	detection := cfg.Detection
-	if !cfg.Enforce || !detection.Enabled || detection.Enforcement != "automatic" || (scope != "http" && scope != "ssh") || scope == "http" && cfg.HTTPMode != "direct" {
+	if !cfg.Enforce || !detection.Enabled || detection.Enforcement != "automatic" || scope == "http" && cfg.HTTPMode != "direct" {
+		return false
+	}
+	if scope == "network" {
+		return id == "HFR-NET-000001" && detection.PortScan.Enabled && detection.BlockPorts
+	}
+	if scope != "http" && scope != "ssh" {
 		return false
 	}
 	switch id {
+	case "HFR-HTTP-000004":
+		return scope == "http" && detection.Sensitive.Enabled && detection.BlockSensitive
+	case "HFR-SCRAPE-000001":
+		return scope == "http" && detection.Bulk.Enabled && detection.BlockBulk
 	case detect.ClaimID:
 		return detection.Identity.Enabled && scope == "http" && detection.Identity.DenyClaims
 	case detect.SSHClaimID:

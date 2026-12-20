@@ -2,6 +2,7 @@ package config
 
 import (
 	"bufio"
+	"en-horatius/internal/blocklist"
 	"en-horatius/internal/modelid"
 	"fmt"
 	"reflect"
@@ -102,6 +103,15 @@ func RenderSetup(raw, mode, choices string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	choices, extended, hasExtended := strings.Cut(choices, "#extended=")
+	if hasExtended {
+		switch blocklist.SetupMode(extended) {
+		case blocklist.Combined, blocklist.Selective, blocklist.None:
+			cfg.Extended = extended
+		default:
+			return "", fmt.Errorf("Invalid extended blocklist choice.")
+		}
+	}
 	choices, portSpec, hasPorts := strings.Cut(choices, "#ports=")
 	choices, limits, hasLimits := strings.Cut(choices, "|")
 	selections, err := ParseSetupPolicy(choices)
@@ -144,6 +154,9 @@ func RenderSetup(raw, mode, choices string) (string, error) {
 		"detection.ai_identity":       {"enabled": formatFlag(detection.Identity.Enabled), "deny_claimed_ai": formatFlag(detection.Identity.DenyClaims), "ssh_claims": formatText(detection.Identity.SSHClaims)},
 		"detection.inference":         {"model_version": formatText(policy.ModelVersion), "enabled": formatFlag(policy.Enabled), "mode": formatText(policy.Mode), "candidate_model": formatText(policy.CandidateModel), "finish_learning": formatFlag(policy.FinishLearning)},
 		"detection.inference.probing": {"mode": formatText(policy.Probing.Mode)},
+	}
+	if hasExtended {
+		fields["firewall"]["extended_blocklist"] = formatText(cfg.Extended)
 	}
 	if hasPorts {
 		tcp, udp, ok := strings.Cut(portSpec, ":")

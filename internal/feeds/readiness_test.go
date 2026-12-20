@@ -1,8 +1,10 @@
 package feeds
 
 import (
+	"en-horatius/internal/blocklist"
 	"en-horatius/internal/config"
 	"net/netip"
+	"strconv"
 	"testing"
 )
 
@@ -19,5 +21,25 @@ func TestApprovalReady(test *testing.T) {
 			test.Fatal(key)
 		}
 		status[key] = old
+	}
+}
+
+func TestLocalPrefixesCannotReplaceMissingProviders(t *testing.T) {
+	cfg := config.Config{AIEnabled: true, Extended: blocklist.Combined, ApprovedAI: map[string][]netip.Prefix{"test": nil}}
+	ps, err := blocklist.Prefixes(cfg.Extended)
+	if err != nil {
+		t.Fatal(err)
+	}
+	status := map[string]string{"ai_sync": "cycle complete: 1 accepted", "feed.test.health": AcceptedStatus, "ai_eligible_prefixes": "0", "firewall_policy_prefixes": strconv.Itoa(len(ps))}
+	if ApprovalReady(cfg, status) == nil {
+		t.Fatal("empty provider list accepted")
+	}
+	status["ai_eligible_prefixes"] = "1"
+	if ApprovalReady(cfg, status) == nil {
+		t.Fatal("missing provider prefix accepted")
+	}
+	status["firewall_policy_prefixes"] = strconv.Itoa(len(ps) + 1)
+	if err := ApprovalReady(cfg, status); err != nil {
+		t.Fatal(err)
 	}
 }

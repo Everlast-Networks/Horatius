@@ -23,9 +23,16 @@ vet: preflight
 race: preflight
 	CGO_ENABLED=1 go test -race ./...
 
+# Build the core and TUI from their respective module files. Editors can
+# still use go.work to resolve both modules from the repository root.
+export GOWORK := off
+
 tui-deps:
 	cd tui && go mod download
-	cd tui && set -eu; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; cp go.mod "$$tmp/verify.mod"; cp go.sum "$$tmp/verify.sum"; go mod edit -modfile="$$tmp/verify.mod" -droprequire=en-horatius -dropreplace=en-horatius; go mod verify -modfile="$$tmp/verify.mod"
+	cd tui && set -eu; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+		cp go.mod "$$tmp/verify.mod"; cp go.sum "$$tmp/verify.sum"; \
+		go mod edit -modfile="$$tmp/verify.mod" -droprequire=en-horatius -dropreplace=en-horatius; \
+		go mod verify -modfile="$$tmp/verify.mod"
 
 tui: preflight
 	mkdir -p bin

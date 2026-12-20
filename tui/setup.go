@@ -1,6 +1,7 @@
 package main
 
 import (
+	"en-horatius/internal/blocklist"
 	"en-horatius/internal/config"
 	"en-horatius/internal/feeds"
 	"en-horatius/internal/gen2"
@@ -28,6 +29,7 @@ type setupLoaded struct {
 	err       error
 }
 type setupModel struct {
+	extended        int
 	portInputs      [2]textinput.Model
 	portIndex       int
 	action, field   int
@@ -36,7 +38,7 @@ type setupModel struct {
 	versions        []string
 	policy          config.SetupPolicy
 	ruleIndex       int
-	cfg               config.Config
+	cfg             config.Config
 	page            string
 	choice          int
 	inferenceChoice int
@@ -64,6 +66,7 @@ func newSetup(cfg config.Config) setupModel {
 	input.SetValue(strings.Join(protected, ", "))
 	wizard := setupModel{cfg: cfg, page: "welcome", inferenceMode: "disable", management: input, preview: viewport.New(78, 12), width: 80, height: 24}
 	wizard.policy = config.GuidedDefaults(cfg)
+	wizard.extended = max(0, slices.Index(extendedModes, blocklist.SetupMode(cfg.Extended)))
 	ids, _, _ := gen2.Discover(modelid.Directory)
 	wizard.versions = append([]string{"v1", "v2"}, ids...)
 	if !slices.Contains(wizard.versions, wizard.policy.Version) {
@@ -131,13 +134,19 @@ func (wizard setupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return wizard, tea.Quit
 			case "mode":
 				wizard.page = "welcome"
+			case "extended":
+				wizard.page = "mode"
 			case "outbound":
 				wizard.policy.Outbound = config.GuidedDefaults(wizard.cfg).Outbound
-				wizard.page = "mode"
+				wizard.page = "extended"
 			case "ports":
 				wizard.portInputs[wizard.portIndex].Blur()
 				wizard.page = "outbound"
 			case "loading", "management":
+				if !wizard.cfg.AIEnabled {
+					wizard.page = "extended"
+					break
+				}
 				if wizard.policy.Outbound == "custom" {
 					cmd := wizard.openCustomPorts()
 					return wizard, cmd
@@ -177,7 +186,7 @@ func (wizard setupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if wizard.width < 40 || wizard.height < 16 {
 			return wizard, nil
 		}
-		if (wizard.page == "mode" || wizard.page == "inference" || wizard.page == "actions" || wizard.page == "welcome") && (key == "pgup" || key == "pgdown") {
+		if (wizard.page == "extended" || wizard.page == "mode" || wizard.page == "inference" || wizard.page == "actions" || wizard.page == "welcome") && (key == "pgup" || key == "pgdown") {
 			var cmd tea.Cmd
 			wizard.preview, cmd = wizard.preview.Update(msg)
 			return wizard, cmd
@@ -191,8 +200,11 @@ func (wizard setupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return wizard, nil
 		case "rules", "policy":
 			return wizard.policyUpdate(key)
-		case "actions", "inference":
+		case "actions", "inference", "extended":
 			selected := &wizard.action
+			if wizard.page == "extended" {
+				selected = &wizard.extended
+			}
 			if wizard.page == "inference" {
 				selected = &wizard.inferenceChoice
 			}
@@ -204,6 +216,17 @@ func (wizard setupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "1", "2", "3":
 				*selected = int(key[0] - '1')
 			case "enter":
+				if wizard.page == "extended" {
+					if wizard.cfg.AIEnabled {
+						wizard.page = "outbound"
+						return wizard, nil
+					}
+					wizard.policy.Outbound = "off"
+					wizard.approvals = []string{}
+					wizard.page = "management"
+					wizard.layout(true)
+					return wizard, wizard.management.Focus()
+				}
 				if wizard.page == "actions" {
 					wizard.policy.Detection = "automatic"
 					if wizard.action == 1 {
@@ -258,7 +281,8 @@ func (wizard setupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					wizard.layout(true)
 					return wizard, nil
 				}
-				wizard.page = "outbound"
+				wizard.page = "extended"
+				wizard.layout(true)
 				wizard.notice = ""
 				return wizard, nil
 			}
@@ -311,10 +335,12 @@ func (wizard setupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return wizard, cmd
 }
 
-func setupText(text string, width int) string { return strings.Join(wrapLine(text, max(1, width-2)), "\n") }
+func setupText(text string, width int) string {
+	return strings.Join(wrapLine(text, max(1, width-2)), "\n")
+}
 
 func (wizard setupModel) heading() string {
-	section := map[string]string{"outbound": "Outgoing traffic", "ports": "Custom ports", "welcome": "Welcome", "actions": "Action blocking", "limits": "Custom limits", "rules": "Log and firewall settings", "policy": "ML settings", "inference": "Optional machine learning", "mode": "Protection", "management": "Trusted addresses", "review": "Review provider ranges", "loading": "AI providers"}[wizard.page]
+	section := map[string]string{"extended": "Extended inbound blocklist", "outbound": "Outgoing traffic", "ports": "Custom ports", "welcome": "Welcome", "actions": "Action blocking", "limits": "Custom limits", "rules": "Log and firewall settings", "policy": "ML settings", "inference": "Optional machine learning", "mode": "Protection", "management": "Trusted addresses", "review": "Review provider ranges", "loading": "AI providers"}[wizard.page]
 	title := setupRenderer.NewStyle().Bold(true).Foreground(lipgloss.Color("6")).Render("HORATIUS / Guided setup")
 	badge := setupRenderer.NewStyle().Bold(true).Foreground(lipgloss.Color("15")).Background(lipgloss.Color("24")).Padding(0, 1).Render(section)
 	return title + "\n" + strings.Repeat("─", max(1, wizard.width-2)) + "\n" + badge
@@ -324,7 +350,7 @@ func (wizard setupModel) controls() string {
 	switch wizard.page {
 	case "welcome":
 		return "Enter Continue   Esc Exit"
-	case "inference", "mode", "actions":
+	case "inference", "mode", "actions", "extended":
 		hint := "↑/↓ or 1–3 Select | Enter Continue | PgUp/PgDn Read | Esc Back"
 		if wizard.width < 66 {
 			hint = "↑↓ Select  Enter Next  Esc Back\n1–3 Select  PgUp/PgDn Read"
@@ -350,17 +376,26 @@ func (wizard *setupModel) layout(reset bool) {
 	case "welcome":
 		body = "Welcome to Horatius by Everlast Networks. This experimental open-source service is supplied under the MIT licence without warranty or guarantee. Separate licences apply to third-party material, and commercial support is available on request."
 	case "actions":
-		body = "Use local logs to identify repeated failures. Recommended limits include 5 SSH failures in 5 minutes, 20 HTTP 404s across 15 paths at 80% in 1 minute and 15 distinct ports in 30 seconds. Port findings are advisory. HTTP bans require verified direct addresses."
+		body = "Use local logs to identify repeated failures. Recommended limits include 5 SSH failures in 5 minutes, 20 HTTP 404s across 15 paths at 80% in 1 minute and 15 distinct ports in 30 seconds. Custom limits include Sensitive, Bulk and Ports actions. Select Off, Observe or Block. Port blocking affects all inbound services and spoofed packets can block legitimate users. HTTP bans require verified direct addresses."
 	case "inference":
 		body = "Horatius includes efficient but experimental machine learning with pre-trained models, or it can learn from server logs for a week, entirely locally. This step is entirely optional, and we recommend currently leaving it disabled on infrastructure and production systems."
 	case "mode":
 		body = "Choose how to protect this server. Review incoming AI provider addresses and outgoing restrictions separately."
+		if !wizard.cfg.AIEnabled {
+			body = "Choose how to protect this server. Offline setup. The local blocklist and log rules are available. Provider downloads and outbound restrictions are off."
+		}
+	case "extended":
+		body = "AI attacks from other regions, proxies and unlisted hosts can still reach you. Listed addresses can change hands. Use a trusted VPN or jump server for access from blocked regions."
 	case "loading":
 		body = "Reading AI provider addresses."
 	case "management":
 		body = "Please enter IP addresses or network ranges to omit from blocking, separated by commas. Include only trusted management systems, CDNs, reverse proxies or other trusted infrastructure. Horatius excludes these sources from statistical analysis and blocking. Security rules may still record events."
 	case "review":
 		body = fmt.Sprintf("Review %d AI provider address ranges. Horatius will block incoming connections from these addresses on all ports, except trusted sources. Other services may share these addresses.\n\nExcluded addresses: %s\n\n%s", len(wizard.approvals), wizard.management.Value(), strings.Join(wizard.approvals, "\n"))
+		if !wizard.cfg.AIEnabled {
+			body = "Offline setup. Provider updates and outbound restrictions are off.\nTrusted addresses: " + wizard.management.Value()
+		}
+		body += "\n\nExtended inbound policy: " + extendedLabels[wizard.extended]
 
 	}
 	if wizard.notice != "" {

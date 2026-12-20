@@ -2,6 +2,7 @@ package config
 
 import (
 	"bufio"
+	"en-horatius/internal/blocklist"
 	"fmt"
 	"net/netip"
 	"os"
@@ -12,6 +13,7 @@ import (
 )
 
 type Config struct {
+	Extended                                                       string
 	Outbound                                                       string
 	OutboundTCP, OutboundUDP                                       []uint16
 	Profile, StateDir, LogDir, Rotation, HTTPLog, SSHLog, HTTPMode string
@@ -43,6 +45,9 @@ maximum_stale_age = "168h"
 trust_database = ""
 
 [firewall]
+# Inbound only. Setup recommends blocklist_countries. Omitted means inactive.
+# Choose blocklist_countries, blocklist (enabled groups only) or none.
+# extended_blocklist = "none"
 # Explicit management networks, trusted proxies and administrative exceptions.
 protected = []
 # Select off, https, web or custom for connections to approved provider networks.
@@ -155,6 +160,14 @@ func Parse(scanner *bufio.Scanner) (Config, error) {
 			cfg.MaxMiB, err = strconv.Atoi(val)
 		case "logging.retention_days":
 			cfg.RetentionDays, err = strconv.Atoi(val)
+		case "firewall.extended_blocklist":
+			cfg.Extended = str()
+			if cfg.Extended == "" {
+				return cfg, fmt.Errorf("empty extended blocklist mode")
+			}
+			if err == nil {
+				_, err = blocklist.Prefixes(cfg.Extended)
+			}
 		case "firewall.outbound_policy":
 			cfg.Outbound = str()
 		case "firewall.outbound_tcp_ports":

@@ -89,8 +89,8 @@ func TestLogsUseOriginalLayout(testRun *testing.T) {
 
 func TestSetupChoiceFrames(testRun *testing.T) {
 	for _, size := range []tea.WindowSizeMsg{{Width: 40, Height: 16}, {Width: 64, Height: 19}, {Width: 68, Height: 21}, {Width: 80, Height: 24}, {Width: 150, Height: 50}} {
-		for _, page := range []string{"inference", "mode", "management", "review", "welcome", "actions", "limits", "ports", "outbound"} {
-			cfg := config.Config{}
+		for _, page := range []string{"inference", "mode", "management", "review", "welcome", "extended", "actions", "limits", "ports", "outbound"} {
+			cfg := config.Config{AIEnabled: true}
 			cfg.Detection.Inference.Mode = "learn"
 			cfg.Detection.Inference.CandidateModel = "/local/external.json"
 			wizard := newSetup(cfg)

@@ -25,6 +25,7 @@ type Ban struct {
 	Expiry time.Time
 }
 type Policy struct {
+	Extended                          []netip.Prefix `json:"-"`
 	OutboundTCP, OutboundUDP          []uint16
 	FeedUID                           uint32
 	AI, Protected                     []netip.Prefix
@@ -73,16 +74,16 @@ func Render(policy Policy, exists bool, now time.Time) string {
 			suffix, typ, proto = "4", "ipv4_addr", "ip"
 		}
 		for _, setSpec := range []struct {
-			name string
-			prefixes    []netip.Prefix
-		}{{"ai", policy.AI}, {"protected", policy.Protected}} {
+			name     string
+			prefixes []netip.Prefix
+		}{{"ai", policy.AI}, {"protected", policy.Protected}, {"extended", policy.Extended}} {
 			setName := setSpec.name + suffix
 			fmt.Fprintf(&builder, "add set inet %s %s { type %s; flags interval; auto-merge; }\n", Table, setName, typ)
 			if elements := family(setSpec.prefixes, v4); elements != "" {
 				fmt.Fprintf(&builder, "add element inet %s %s { %s }\n", Table, setName, elements)
 			}
 		}
-		for _, scope := range []string{"ssh", "http"} {
+		for _, scope := range []string{"ssh", "http", "network"} {
 			setName := scope + suffix
 			fmt.Fprintf(&builder, "add set inet %s %s { type %s; flags timeout; }\n", Table, setName, typ)
 			items := map[string]int64{}
@@ -114,6 +115,8 @@ func Render(policy Policy, exists bool, now time.Time) string {
 			suffix, proto = "4", "ip"
 		}
 		fmt.Fprintf(&builder, "add rule inet %s input %s saddr @protected%s return\n", Table, proto, suffix)
+		fmt.Fprintf(&builder, "add rule inet %s input %s saddr @extended%s counter drop\n", Table, proto, suffix)
+		fmt.Fprintf(&builder, "add rule inet %s input %s saddr @network%s counter drop\n", Table, proto, suffix)
 		fmt.Fprintf(&builder, "add rule inet %s input %s saddr @ai%s counter drop\n", Table, proto, suffix)
 		fmt.Fprintf(&builder, "add rule inet %s input %s saddr @ssh%s tcp dport %s counter drop\n", Table, proto, suffix, ports(policy.SSHPorts, []uint16{22}))
 		fmt.Fprintf(&builder, "add rule inet %s input %s saddr @http%s tcp dport %s counter drop\n", Table, proto, suffix, ports(policy.HTTPPorts, []uint16{80, 443}))
@@ -260,13 +263,13 @@ func (backend Backend) Digest(ctx context.Context) ([32]byte, error) {
 		}
 		stable = append(stable, clean(object))
 	}
-	for _, name := range []string{"ai4", "ai6", "protected4", "protected6", "ssh4", "ssh6", "http4", "http6"} {
+	for _, name := range []string{"ai4", "ai6", "protected4", "protected6", "ssh4", "ssh6", "http4", "http6", "extended4", "extended6", "network4", "network6"} {
 		if !sets[name] {
 			return zero, fmt.Errorf("missing set %s", name)
 		}
 	}
 	outputCount := rules["output"]
-	if len(sets) != 8 || !chains["input"] || rules["input"] != 13 || (!chains["output"] && outputCount != 0) || (chains["output"] && (outputCount < 7 || outputCount > 10)) {
+	if len(sets) != 12 || !chains["input"] || rules["input"] != 17 || (!chains["output"] && outputCount != 0) || (chains["output"] && (outputCount < 7 || outputCount > 10)) {
 		return zero, fmt.Errorf("unexpected managed table structure: %d sets %d chains %d rules", len(sets), len(chains), rules["input"]+outputCount)
 	}
 	encoded, err := json.Marshal(stable)

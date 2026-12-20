@@ -104,7 +104,9 @@ func HTTPWithProducts(line string, products []string) (Observation, bool) {
 }
 
 func agentToken(ua, name string) bool {
-	for _, token := range strings.FieldsFunc(ua, func(character rune) bool { return !(unicode.IsLetter(character) || unicode.IsDigit(character) || character == '-' || character == '_') }) {
+	for _, token := range strings.FieldsFunc(ua, func(character rune) bool {
+		return !(unicode.IsLetter(character) || unicode.IsDigit(character) || character == '-' || character == '_')
+	}) {
 		if token == name || (name == "mistralai-" && strings.HasPrefix(token, name) && len(token) > len(name)) {
 			return true
 		}
@@ -167,7 +169,7 @@ func Builtin() Definitions {
 }
 
 type Engine struct {
-	buckets         map[string]*bucket
+	buckets   map[string]*bucket
 	Saturated uint64
 	nextSweep time.Time
 	counts    map[string]int
@@ -215,7 +217,7 @@ func (detector *Engine) Observe(observation Observation, now time.Time) (Finding
 	clientBucket.Last = now
 	type check struct {
 		id, label string
-		rule         config.Rule
+		rule      config.Rule
 		match     bool
 		path      string
 		observe   bool
@@ -225,14 +227,14 @@ func (detector *Engine) Observe(observation Observation, now time.Time) (Finding
 	case "ssh":
 		checks = []check{{"HFR-SSH-000001", "authentication_abuse", detector.policy.SSH, true, "", false}}
 	case "network":
-		checks = []check{{"HFR-NET-000001", "suspected_port_reconnaissance_observe", detector.policy.PortScan, true, observation.Protocol + ":" + strconv.Itoa(observation.Port), true}}
+		checks = []check{{"HFR-NET-000001", "suspected_port_reconnaissance", detector.policy.PortScan, true, observation.Protocol + ":" + strconv.Itoa(observation.Port), !detector.policy.BlockPorts}}
 	case "http":
 		checks = []check{
 			{"HFR-HTTP-000001", "suspected_automated_enumeration", detector.policy.Enumeration, observation.Status == 404, observation.Path, false},
 			{"HFR-HTTP-000003", "suspected_authentication_abuse", detector.policy.Authentication, observation.Status == 401, "", false},
 			{"HFR-HTTP-000002", "suspected_access_probing", detector.policy.Access, observation.Status == 400 || observation.Status == 401 || observation.Status == 403 || observation.Status == 405, observation.Path, false},
-			{"HFR-HTTP-000004", "suspected_sensitive_path_probing_observe", detector.policy.Sensitive, SensitivePath(observation.Path), observation.Path, true},
-			{"HFR-SCRAPE-000001", "suspected_bulk_collection_observe", detector.policy.Bulk, observation.Status >= 200 && observation.Status < 300, observation.Path, true},
+			{"HFR-HTTP-000004", "suspected_sensitive_path_probing", detector.policy.Sensitive, SensitivePath(observation.Path), observation.Path, !detector.policy.BlockSensitive},
+			{"HFR-SCRAPE-000001", "suspected_bulk_collection", detector.policy.Bulk, observation.Status >= 200 && observation.Status < 300, observation.Path, !detector.policy.BlockBulk},
 		}
 	}
 	var found Finding
@@ -261,7 +263,8 @@ func (detector *Engine) Observe(observation Observation, now time.Time) (Finding
 			}
 		}
 		count := ruleHistory.Errors
-		if checkSpec.id == "HFR-SCRAPE-000001" {
+		// Keep the legacy observation threshold. Blocking requires that many successful responses.
+		if checkSpec.id == "HFR-SCRAPE-000001" && !detector.policy.BlockBulk {
 			count = ruleHistory.Total
 		}
 		if !hit && count >= checkSpec.rule.Count && len(ruleHistory.Paths) >= checkSpec.rule.Unique && int64(ruleHistory.Errors)*100 >= int64(checkSpec.rule.Percent)*int64(ruleHistory.Total) {
@@ -270,7 +273,7 @@ func (detector *Engine) Observe(observation Observation, now time.Time) (Finding
 			if checkSpec.observe || detector.policy.Enforcement == "observe" {
 				dur = 0
 			}
-			if checkSpec.id == "HFR-HTTP-000002" && dur == 0 {
+			if (checkSpec.id == "HFR-HTTP-000002" || checkSpec.id == "HFR-HTTP-000004" || checkSpec.id == "HFR-SCRAPE-000001" || checkSpec.id == "HFR-NET-000001") && dur == 0 {
 				checkSpec.label += "_observe"
 			}
 			found = Finding{checkSpec.id, observation.Scope, checkSpec.label, dur}
@@ -346,7 +349,9 @@ func matchProduct(token string, products []string) (string, bool) {
 }
 
 func productInAgent(ua string, products []string) (string, bool) {
-	for _, token := range strings.FieldsFunc(ua, func(character rune) bool { return !(unicode.IsLetter(character) || unicode.IsDigit(character) || character == '-' || character == '_') }) {
+	for _, token := range strings.FieldsFunc(ua, func(character rune) bool {
+		return !(unicode.IsLetter(character) || unicode.IsDigit(character) || character == '-' || character == '_')
+	}) {
 		if name, ok := matchProduct(token, products); ok {
 			return name, true
 		}

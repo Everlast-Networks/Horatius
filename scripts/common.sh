@@ -76,3 +76,19 @@ wait_for_config() {
  done
  return 1
 }
+
+# Read the installed profile without contacting a provider.
+providers_disabled() {
+ awk '/^[[:space:]]*\[ai\][[:space:]]*$/ {ai=1; next}
+      /^[[:space:]]*\[/ {ai=0}
+      ai && /^[[:space:]]*enabled[[:space:]]*=[[:space:]]*(false|False|FALSE|0|f|F)[[:space:]]*$/ {off=1}
+      END {exit !off}' "$1"
+}
+
+offline_config() {
+ awk '/^[[:space:]]*\[/ {ai=($1=="[ai]"); fw=($1=="[firewall]")}
+      ai && /^[[:space:]]*enabled[[:space:]]*=/ {print "enabled = false"; found++; next}
+      fw && /^[[:space:]]*outbound_policy[[:space:]]*=/ {print "outbound_policy = \"off\""; next}
+      {print}
+      END {if (found!=1) exit 1}' "$1" > "$2" || fail 'Cannot prepare the offline configuration.'
+}

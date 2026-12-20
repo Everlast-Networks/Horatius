@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"en-horatius/internal/blocklist"
 	"en-horatius/internal/config"
 	"en-horatius/internal/discover"
 	"en-horatius/internal/feeds"
@@ -222,7 +223,7 @@ func main() {
 		if os.Geteuid() != 0 || explicit != "" {
 			fail(fmt.Errorf("Use sudo en-horatiusctl %s on the installed system.", arguments[0]))
 		}
-		if len(arguments) != 1 && !(arguments[0] == "uninstall" && len(arguments) == 2 && arguments[1] == "--purge") {
+		if len(arguments) != 1 && !(arguments[0] == "setup" && len(arguments) == 2 && arguments[1] == "--offline") && !(arguments[0] == "uninstall" && len(arguments) == 2 && arguments[1] == "--purge") {
 			fail(fmt.Errorf("Invalid administration command arguments."))
 		}
 		cmd := exec.Command("/usr/local/libexec/en-horatius-admin/scripts/"+arguments[0]+".sh", arguments[1:]...)
@@ -332,6 +333,18 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
+		cfg, err := config.LoadAdmin(config.SystemPath)
+		if err != nil {
+			fail(err)
+		}
+		extended, err := blocklist.Prefixes(cfg.Extended)
+		if err != nil {
+			fail(err)
+		}
+		if err := backend.VerifyExtended(context.Background(), extended, cfg.Exceptions()); err != nil {
+			fail(err)
+		}
+		fmt.Printf("Verified %d extended prefixes and management exceptions. ", len(extended))
 		fmt.Printf("Horatius table structure check passed: %x. This command checks rules, not live packets.\n", digest)
 		return
 	case "firewall-contains":
@@ -353,7 +366,7 @@ func main() {
 		if err = (firewall.Backend{Path: path}).CheckMembership(context.Background(), ps); err != nil {
 			fail(err)
 		}
-		fmt.Printf("All %d requested prefixes are present in the installed AI address sets and do not overlap management exceptions.\n", len(ps))
+		fmt.Printf("All %d requested prefixes are present in the permanent inbound address sets and do not overlap management exceptions.\n", len(ps))
 		return
 	case "emergency-remove":
 		if os.Geteuid() != 0 {
@@ -409,18 +422,31 @@ func main() {
 		return
 	case "policy-summary":
 		choices := config.GuidedDefaults(cfg)
+		extended, err := blocklist.Prefixes(cfg.Extended)
+		if err != nil {
+			fail(err)
+		}
+		fmt.Printf("Extended inbound blocklist %q. %d prefixes. Provider updates %t.\n", cfg.Extended, len(extended), cfg.AIEnabled)
+		if len(extended) > 0 {
+			fmt.Printf("Blocklist SHA-256 %s. Historical addresses can change hands. Other regions and proxies remain outside this list.\n", blocklist.Fingerprint())
+		}
 		fmt.Printf("Profile %s. HTTP source %s. Detection %s. Identity checks %s.\n", cfg.Profile, choices.Source, choices.Detection, choices.Identity)
 		if cfg.Detection.Enabled {
 			detection := cfg.Detection
 			fmt.Printf("SSH %d failures in %s, ban %s. HTTP 401 %d in %s, ban %s.\n", detection.SSH.Count, detection.SSH.Window, detection.SSH.Ban, detection.Authentication.Count, detection.Authentication.Window, detection.Authentication.Ban)
 			for _, entry := range []struct {
 				name string
-				rule    config.Rule
+				rule config.Rule
 			}{{"HTTP 404", detection.Enumeration}, {"Access probes", detection.Access}} {
 				rule := entry.rule
 				fmt.Printf("%s %d errors across %d paths, %d%% in %s, ban %s.\n", entry.name, rule.Count, rule.Unique, rule.Percent, rule.Window, rule.Ban)
 			}
-			fmt.Printf("Port monitoring only. %d distinct ports in %s. Check network_health for log coverage.\n", detection.PortScan.Unique, detection.PortScan.Window)
+			fmt.Printf("Sensitive files %s, %d requests across %d paths in %s, ban %s.\n", config.Action(detection.Sensitive, detection.BlockSensitive), detection.Sensitive.Count, detection.Sensitive.Unique, detection.Sensitive.Window, detection.Sensitive.Ban)
+			fmt.Printf("Bulk collection %s, %d requests across %d paths in %s, ban %s.\n", config.Action(detection.Bulk, detection.BlockBulk), detection.Bulk.Count, detection.Bulk.Unique, detection.Bulk.Window, detection.Bulk.Ban)
+			fmt.Printf("Port scans %s, %d distinct ports in %s, ban %s. Check network_health for log coverage.\n", config.Action(detection.PortScan, detection.BlockPorts), detection.PortScan.Unique, detection.PortScan.Window, detection.PortScan.Ban)
+			if detection.PortScan.Enabled && detection.BlockPorts {
+				fmt.Println("Warning! Spoofed packets can trigger bans on all inbound ports.")
+			}
 			if cfg.HTTPMode != "direct" {
 				fmt.Println("HTTP restrictions are off. Direct client addresses have not been confirmed.")
 			}
@@ -510,17 +536,17 @@ func main() {
 		if os.Geteuid() == 0 {
 			fail(fmt.Errorf("run preview as the unprivileged database owner"))
 		}
-		database, err := sqlite.Open(filepath.Join(cfg.StateDir, "en-horatius.db"), true)
-		if err != nil {
-			fail(err)
-		}
-		defer database.Close()
-		ai, err := feeds.ActiveApproved(&store.State{DB: database}, cfg.StaleAge, cfg.ApprovedAI)
-		if err != nil {
-			fail(err)
-		}
-		if !cfg.AIEnabled {
-			ai = nil
+		var ai []netip.Prefix
+		if cfg.AIEnabled {
+			database, err := sqlite.Open(filepath.Join(cfg.StateDir, "en-horatius.db"), true)
+			if err != nil {
+				fail(err)
+			}
+			defer database.Close()
+			ai, err = feeds.ActiveApproved(&store.State{DB: database}, cfg.StaleAge, cfg.ApprovedAI)
+			if err != nil {
+				fail(err)
+			}
 		}
 		if len(cfg.Protected) == 0 {
 			fail(fmt.Errorf("configure protected management CIDRs first"))
@@ -529,7 +555,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		fmt.Println("# Preview only: Fresh approved AI prefixes and protected addresses. Temporary bans are excluded.")
+		fmt.Println("# Preview only: Approved AI prefixes, extended inbound prefixes and protected addresses. Temporary bans are excluded.")
 		fmt.Print(firewall.Render(policy, false, time.Now()))
 	case "trust-export":
 		if len(arguments) != 2 || os.Geteuid() != 0 {
@@ -552,7 +578,7 @@ func main() {
 			}
 			all = append(all, ranges...)
 		}
-		if len(all) == 0 || len(cfg.Protected) == 0 {
+		if cfg.AIEnabled && len(all) == 0 || len(cfg.Protected) == 0 {
 			fail(fmt.Errorf("explicit provider approvals and protected management ranges required"))
 		}
 		policy, err := helper.Validate(firewall.Policy{AI: all}, cfg, time.Now())
@@ -563,7 +589,7 @@ func main() {
 			if len(arguments) != 2 || (arguments[1] != "--native-check" && arguments[1] != "--all-native-check") || os.Geteuid() != 0 {
 				fail(fmt.Errorf("Usage: approval-check [--native-check | --all-native-check] (root)."))
 			}
-			if arguments[1] == "--all-native-check" {
+			if arguments[1] == "--all-native-check" && cfg.AIEnabled {
 				for id, eligible := range known {
 					if eligible && len(cfg.ApprovedAI[id]) == 0 {
 						fail(fmt.Errorf("The all-provider setup is missing %s.", id))
@@ -615,12 +641,12 @@ func main() {
 	case "ban", "unban":
 		add := arguments[0] == "ban"
 		if os.Geteuid() == 0 || (add && len(arguments) != 4) || (!add && len(arguments) != 3) {
-			fail(fmt.Errorf("Run as the database owner. Usage: ban IP ssh|http DURATION or unban IP ssh|http"))
+			fail(fmt.Errorf("Run as the database owner. Usage: ban IP ssh|http DURATION or unban IP ssh|http|network"))
 		}
 		ip, err := netip.ParseAddr(arguments[1])
 		scope := arguments[2]
-		if err != nil || !ip.IsGlobalUnicast() || ip.Zone() != "" || ip.Is4In6() || (scope != "ssh" && scope != "http") {
-			fail(fmt.Errorf("Enter a valid address and restriction scope (ssh or http)."))
+		if err != nil || !ip.IsGlobalUnicast() || ip.Zone() != "" || ip.Is4In6() || (scope != "ssh" && scope != "http" && (add || scope != "network")) {
+			fail(fmt.Errorf("Choose SSH or HTTP. Network is available for unban only."))
 		}
 		if add {
 			if !cfg.Enforce || !cfg.Detection.Enabled || cfg.Detection.Enforcement != "automatic" || (scope == "http" && cfg.HTTPMode != "direct") {

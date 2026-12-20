@@ -1,6 +1,7 @@
 package feeds
 
 import (
+	"en-horatius/internal/blocklist"
 	"en-horatius/internal/config"
 	"fmt"
 	"strconv"
@@ -19,7 +20,9 @@ func ApprovalReady(cfg config.Config, status map[string]string) error {
 		}
 	}
 	count, err := strconv.Atoi(status["firewall_policy_prefixes"])
-	if err != nil || count <= 0 || status["firewall_policy_prefixes"] != status["ai_eligible_prefixes"] {
+	extended, extErr := blocklist.Prefixes(cfg.Extended)
+	eligible, parseErr := strconv.Atoi(status["ai_eligible_prefixes"])
+	if err != nil || parseErr != nil || extErr != nil || eligible <= 0 || count != eligible+len(extended) {
 		return fmt.Errorf("The submitted policy does not match the eligible prefix count.")
 	}
 	return nil

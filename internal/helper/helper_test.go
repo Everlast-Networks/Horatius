@@ -1,6 +1,7 @@
 package helper
 
 import (
+	"en-horatius/internal/blocklist"
 	"en-horatius/internal/config"
 	"en-horatius/internal/firewall"
 	"net/netip"
@@ -70,5 +71,34 @@ func TestOutboundAuthority(test *testing.T) {
 	policy, err = Validate(request, cfg, time.Now())
 	if err != nil || len(policy.OutboundTCP) != 1 || policy.OutboundTCP[0] != 8443 || len(policy.OutboundUDP) != 0 || policy.FeedUID != 0 {
 		test.Fatal(policy, err)
+	}
+}
+
+func TestOnlyTrustedExtendedPolicy(t *testing.T) {
+	now := time.Now()
+	request := firewall.Policy{Extended: []netip.Prefix{netip.MustParsePrefix("0.0.0.0/0")}}
+	cfg := config.Config{Enforce: true, Detection: config.DefaultDetection()}
+	for _, mode := range []string{"none", "blocklist", "blocklist_countries", "artex", "artex_countries"} {
+		cfg.Extended = mode
+		expected, err := blocklist.Prefixes(mode)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := Validate(request, cfg, now)
+		if err != nil || len(got.Extended) != len(expected) || len(got.AI) != 0 {
+			t.Fatal(mode, err)
+		}
+	}
+	request.Bans = []firewall.Ban{{IP: netip.MustParseAddr("8.8.8.8"), Scope: "network", Expiry: now.Add(time.Minute)}}
+	if _, err := Validate(request, cfg, now); err == nil {
+		t.Fatal("unexpected network ban")
+	}
+	cfg.Detection.BlockPorts = true
+	if _, err := Validate(request, cfg, now); err != nil {
+		t.Fatal(err)
+	}
+	cfg.Detection.Enforcement = "observe"
+	if _, err := Validate(request, cfg, now); err == nil {
+		t.Fatal("ignored observation mode")
 	}
 }

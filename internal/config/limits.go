@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Limit struct {
@@ -22,12 +23,74 @@ func ActionLimits() []Limit {
 			continue
 		}
 		key, value, ok := strings.Cut(line, " = ")
-		if !ok || names[section] == "" || labels[key] == "" || section == "detection.network.port_scan" && key == "ban_duration" {
+		if !ok || names[section] == "" || labels[key] == "" || (section == "detection.network.port_scan" || section == "detection.http.bulk_collection" || section == "detection.http.sensitive_paths") && key == "ban_duration" {
 			continue
 		}
 		out = append(out, Limit{names[section] + " " + labels[key], strings.Trim(value, "\""), section, key})
 	}
+	for _, section := range []string{"detection.http.sensitive_paths", "detection.http.bulk_collection", "detection.network.port_scan"} {
+		duration := "30m"
+		if section == "detection.network.port_scan" {
+			duration = "1h"
+		}
+		out = append(out, Limit{names[section] + " action", "observe", section, "action"}, Limit{names[section] + " ban", duration, section, "ban_duration"})
+	}
 	return out
+}
+
+func (l Limit) IsAction() bool { return l.key == "action" }
+
+func Action(r Rule, block bool) string {
+	if !r.Enabled {
+		return "off"
+	}
+	if block {
+		return "block"
+	}
+	return "observe"
+}
+
+// Initial preserves the three optional rules when reopening Custom.
+func (l Limit) Initial(d Detection) string {
+	var r Rule
+	var block bool
+	switch l.section {
+	case "detection.http.sensitive_paths":
+		r, block = d.Sensitive, d.BlockSensitive
+	case "detection.http.bulk_collection":
+		r, block = d.Bulk, d.BlockBulk
+	case "detection.network.port_scan":
+		r, block = d.PortScan, d.BlockPorts
+	default:
+		return l.Default
+	}
+	if r.Window == 0 {
+		return l.Default
+	}
+	var duration time.Duration
+	switch l.key {
+	case "action":
+		return Action(r, block)
+	case "ban_duration":
+		duration = r.Ban
+	case "observation_window":
+		duration = r.Window
+	case "minimum_requests":
+		return strconv.Itoa(r.Count)
+	case "minimum_unique_paths", "minimum_unique_ports":
+		return strconv.Itoa(r.Unique)
+	}
+	if duration > 0 {
+		for _, unit := range []struct {
+			d      time.Duration
+			suffix string
+		}{{time.Hour, "h"}, {time.Minute, "m"}, {time.Second, "s"}} {
+			if duration%unit.d == 0 {
+				return strconv.Itoa(int(duration/unit.d)) + unit.suffix
+			}
+		}
+	}
+	return l.Default
 }
 
 func CheckLimits(values []string) error {
@@ -37,11 +100,27 @@ func CheckLimits(values []string) error {
 
 func applyLimits(detection *Detection, values []string, fields map[string]map[string]string) error {
 	specs := ActionLimits()
+	// Older setup plans contain only the original numeric limits.
+	if len(values) == len(specs)-6 {
+		specs = specs[:len(values)]
+	}
 	if len(values) != len(specs) {
 		return fmt.Errorf("Incomplete action limits")
 	}
 	for offset, limit := range specs {
 		text := values[offset]
+		if limit.IsAction() {
+			if text != "block" && text != "observe" && text != "off" {
+				return fmt.Errorf("Choose off, observe or block for %s", limit.Label)
+			}
+			for key, value := range map[string]bool{"enabled": text != "off", "block": text == "block"} {
+				fields[limit.section][key] = strconv.FormatBool(value)
+				if err := detection.setting(limit.section+"."+key, strconv.FormatBool(value)); err != nil {
+					return err
+				}
+			}
+			continue
+		}
 		duration := limit.key == "observation_window" || limit.key == "ban_duration"
 		digits := text
 		if duration && len(text) > 1 && strings.ContainsAny(text[len(text)-1:], "smh") {

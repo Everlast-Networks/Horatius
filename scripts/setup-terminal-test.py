@@ -50,6 +50,8 @@ def check(path):
             os.write(master, b"\r")
             delay = expect(master, b"Monitor only")
             os.write(master, b"\r")
+            expect(master, b"Extended inbound blocklist")
+            os.write(master, b"\r")
             expect(master, b"HTTP & HTTPS")
             os.write(master, b"4")
             expect(master, b"Choose TCP and UDP")

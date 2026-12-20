@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "shortname": "ARTEX",
+      "enabled": true,
+      "sources": [
+        {
+          "publisher": "FBI",
+          "reference": "https://www.ic3.gov/CSA/2026/261113.pdf"
+        },
+        {
+          "publisher": "Sophos",
+          "reference": "https://www.sophos.com/en-us/blog/backstage-at-an-artex-financial-campaign"
+        }
+      ],
+      "ips": [
+        "38.244.50.120",
+        "91.92.240.238",
+        "85.11.168.45",
+        "178.16.54.129",
+        "31.77.229.35",
+        "85.202.161.25",
+        "45.249.89.172"
+      ]
+    }
+  ]
+}

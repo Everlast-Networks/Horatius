@@ -3,7 +3,7 @@ set -euo pipefail
 BASE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$BASE/scripts/common.sh"
 require_root; lock_deployment; require_install; check_config
-approval=''; protected=''; ack=0; enable=0; preview=0; wait_seconds=600; require_all=0; all_providers=0; inference_mode=''; policy=''; expected=''; resume=0
+offline=0; approval=''; protected=''; ack=0; enable=0; preview=0; wait_seconds=600; require_all=0; all_providers=0; inference_mode=''; policy=''; expected=''; resume=0
 if [[ $# == 1 && $1 == --resume ]]; then
  resume=1; enable=1; require_all=1; shift
 fi
@@ -15,12 +15,13 @@ while (($#)); do
   --protected) (($#>=2)) || fail 'Missing management CIDRs'; protected=$2; shift 2;;
   --ack-existing) ack=1; shift;;
   --enable-on-boot) enable=1; shift;;
+  --offline) offline=1; shift;;
   --all-providers) all_providers=1; require_all=1; shift;;
   --require-all) require_all=1; shift;;
   --preview) preview=1; shift;;
   --inference-mode) (($#>=2)) || fail 'Missing inference mode'; case "$2" in default|learn|disable) inference_mode=$2;; *) fail 'Choose a supported inference mode.';; esac; shift 2;;
   --wait-seconds) (($#>=2)) || fail 'Missing wait duration'; wait_seconds=$2; shift 2;;
-  *) fail 'Usage: activate.sh --approvals ROOT_REVIEWED_FILE --protected CIDR[,CIDR] --ack-existing [--enable-on-boot] [--preview] [--inference-mode default|learn|disable] [--require-all] [--all-providers] [--wait-seconds 1..600]';;
+  *) fail 'Usage: activate.sh --approvals ROOT_REVIEWED_FILE --protected CIDR[,CIDR] --ack-existing [--enable-on-boot] [--preview] [--inference-mode default|learn|disable] [--offline] [--require-all] [--all-providers] [--wait-seconds 1..600]';;
  esac
 done
 [[ $wait_seconds =~ ^[1-9][0-9]{0,2}$ ]] && ((wait_seconds<=600)) || fail 'Invalid wait duration (1..600 seconds).'
@@ -29,12 +30,14 @@ trap 'rm -f -- "$tmp" "$tmp.inference" "$tmp.split"' EXIT
 if [[ -n $expected ]]; then
  [[ $expected =~ ^[a-f0-9]{64}$ && $(sha256sum "$CONF" | cut -d ' ' -f1) == "$expected" ]] || fail 'Settings changed during setup. Review them again.'
 fi
+if ((offline && (all_providers || require_all))); then fail 'Offline activation cannot require provider feeds.'; fi
 if ((resume)); then
+ if providers_disabled "$CONF"; then offline=1; require_all=0; fi
  [[ -t 0 && -t 2 ]] || fail 'Resume needs an interactive terminal.'
  grep -Fxq 'profile = "observe"' "$CONF" || fail 'Resume requires a stopped or monitoring profile.'
  grep -Fxq 'approve_existing_policy = true' "$CONF" || fail 'Use setup to review the existing firewall policy.'
  grep -Eq '^trust_database = "/etc/en-horatius/en-horatius-trust\.[A-Za-z0-9]+\.db"$' "$CONF" || fail 'Run setup to approve provider ranges first.'
- awk '/^\[ai\]$/ {inSection=1;next} /^\[/ {inSection=0} inSection && /^enabled = true$/ {ok=1} END {exit !ok}' "$CONF" || fail 'Provider updates are off.'
+ if ((!offline)); then awk '/^\[ai\]$/ {inSection=1;next} /^\[/ {inSection=0} inSection && /^enabled = true$/ {ok=1} END {exit !ok}' "$CONF" || fail 'Provider updates are off.'; fi
  if systemctl is-active --quiet en-horatiusd.service; then fail 'Protection is already running.'; fi
  tables=$(nft list tables) || fail 'Cannot inspect the firewall.'
  if grep -Fxq 'table inet en_horatius' <<<"$tables"; then fail 'Review the existing Horatius firewall table before resuming.'; fi
@@ -47,6 +50,7 @@ else
  [[ $(wc -l < "$approval") == 1 ]] || fail 'Expected exactly one approved_ranges assignment.'
  IFS= read -r line < "$approval"
  [[ $line =~ ^approved_ranges\ =\ \[.*\]$ ]] || fail 'Invalid approvals format.'
+ if ((offline)) && [[ $line != 'approved_ranges = []' ]]; then fail 'Offline mode cannot include provider approvals.'; fi
  protected=$("$CTL" management-normalise "$protected") || fail 'Invalid management addresses.'
  protected_line='protected = ["'${protected//,/\",\"}'"]'
  HOR_APPROVAL_FILE=$approval HOR_PROTECTED=$protected_line awk '
@@ -61,6 +65,10 @@ else
   { print }
   END { if(profileCount!=1 || approvalCount!=1 || protectedCount!=1 || policyCount!=1 || enabledCount!=1) exit 1 }
  ' "$CONF" > "$tmp"
+ if ((offline)); then
+  offline_config "$tmp" "$tmp.inference"
+  mv -T "$tmp.inference" "$tmp"
+ fi
  if [[ -n $policy ]]; then
   "$CTL" -config "$tmp" setup-render "$inference_mode" "$policy" > "$tmp.inference"
   mv -T "$tmp.inference" "$tmp"
@@ -111,7 +119,7 @@ deadline=$((SECONDS+wait_seconds)); ready=0
 while ((SECONDS<deadline)); do
  if ! systemctl is-active --quiet en-horatiusd.service; then rollback; fi
  count=$(runuser -u en-horatius -- "$CTL" -config "$CONF" status | awk '$1=="firewall_policy_prefixes" && NF==2 {print $2}') || count=''
- if [[ $count =~ ^[1-9][0-9]*$ ]]; then
+ if [[ $count =~ ^[1-9][0-9]*$ || ( $offline == 1 && $count == 0 ) ]]; then
   if ((require_all)) && ! runuser -u en-horatius -- "$CTL" -config "$CONF" approval-ready >/dev/null 2>&1; then sleep 2; continue; fi
   if runuser -u en-horatius -- "$CTL" -config "$CONF" config-applied && "$CTL" firewall-verify; then ready=1; break; fi
  fi
@@ -120,6 +128,6 @@ done
 ((ready)) || rollback
 if ((enable)); then systemctl enable en-horatius-helper.socket en-horatiusd.service || rollback; fi
 trap - INT TERM HUP
-printf 'Protection is active. Horatius submitted %s AI prefixes and verified the firewall structure and permanent address sets when applied.\n' "$count"
+printf 'Protection is active. Horatius submitted %s permanent inbound prefixes and verified the firewall structure and permanent address sets when applied.\n' "$count"
 printf 'Backup: %s\n' "$backup"
 printf 'To stop protection: sudo %s/scripts/deactivate.sh\n' "$BASE"

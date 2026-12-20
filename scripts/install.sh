@@ -4,7 +4,7 @@ BASE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 source "$BASE/scripts/common.sh"
 require_root
 lock_deployment
-core=0; start=1; upgrade=0; selection=
+core=0; start=1; upgrade=0; restore_unit=; selection=
 for arg in "$@"; do
  case "$arg" in
   --model=*) selection=${arg#*=}; [[ -n $selection ]] || fail 'Supply a model selection.' ;;
@@ -103,7 +103,7 @@ if (( upgrade )); then
  install -o root -g en-horatius -m750 "$NEW_CTL" "$preflight_dir/en-horatiusctl"
  NEW_CTL="$preflight_dir/en-horatiusctl"
  tmp=$(mktemp /etc/en-horatius/.upgrade.XXXXXX)
- awk '/^profile[[:space:]]*=/ {print "profile = \"observe\""; matchCount++; next} {print} END {if(matchCount!=1) exit 1}' "$CONF" > "$tmp"
+ cat -- "$CONF" > "$tmp"
  if ! grep -Fxq '[detection]' "$tmp"; then
   "$NEW_CTL" defaults | sed -n '/^\[detection\]$/,$p' >> "$tmp"
  fi
@@ -156,13 +156,37 @@ if (( upgrade )); then
  "$NEW_CTL" -config "$tmp" config validate
  chown root:en-horatius "$tmp"; chmod 640 "$tmp"
  runuser -u en-horatius -- "$NEW_CTL" -config "$tmp" config validate
+ # Preserve boot enablement and leave the kernel rules in place while
+ # replacing the executables. Never start a previously stopped daemon.
+ for unit in en-horatiusd.service en-horatius-lab.service; do
+  state=$(systemctl show --property=ActiveState --value "$unit")
+  case "$state" in
+   active)
+    [[ -z $restore_unit ]] || fail 'Both Horatius services are running. Review service state before upgrading.'
+    restore_unit=$unit ;;
+   inactive) ;;
+   *) fail "Cannot upgrade while $unit is $state." ;;
+  esac
+ done
+ if [[ $restore_unit == en-horatiusd.service ]]; then
+  ((start)) || fail 'Protection is active. Use --upgrade without --no-start, or deactivate first.'
+  grep -Fxq 'profile = "default"' "$tmp" || fail 'The active service requires the enforcement profile.'
+  runuser -u en-horatius -- "$CTL" -config "$CONF" config-applied
+  "$CTL" firewall-verify
+  "$NEW_CTL" -config "$tmp" approval-check --native-check
+ else
+  tables=$(nft list tables)
+  if grep -Fxq 'table inet en_horatius' <<< "$tables"; then fail 'Unexpected Horatius table. Review the stopped service before upgrading.'; fi
+  if [[ -n $restore_unit ]]; then
+   grep -Fxq 'profile = "observe"' "$tmp" || fail 'Monitoring requires the observation profile.'
+  fi
+ fi
  backup=$(mktemp /etc/en-horatius/pre-upgrade.XXXXXX)
  cp -- "$CONF" "$backup"; chmod 600 "$backup"
  printf 'Original configuration saved: %s\n' "$backup"
  printf 'Preflight passed. Stopping Horatius for the upgrade.\n'
  interrupted=1
- stop_units
- remove_table
+ systemctl stop "${UNITS[@]}"
 fi
 if (( !upgrade )) && [[ -e $CONF || -L $CONF ]]; then
  check_config_metadata
@@ -221,12 +245,31 @@ else
 fi
 runuser -u en-horatius -- "$CTL" -config "$CONF" init
 systemctl daemon-reload
+if ((upgrade)); then
+ if ((start)) && [[ -n $restore_unit ]]; then
+  systemctl start "$restore_unit"
+  ready=0
+  for attempt in {1..60}; do
+   if systemctl is-active --quiet "$restore_unit" &&
+      runuser -u en-horatius -- "$CTL" -config "$CONF" config-applied &&
+      { [[ $restore_unit != en-horatiusd.service ]] || "$CTL" firewall-verify; }; then
+    ready=1
+    break
+   fi
+   sleep 1
+  done
+  ((ready)) || fail 'Upgraded service did not verify. Check service logs and firewall state.'
+  printf 'Upgrade verified. Restored %s.\n' "$restore_unit"
+ else
+  printf 'Upgrade complete. Services remain stopped. Boot settings are unchanged.\n'
+ fi
+ exit 0
+fi
 if (( start )); then
  grep -Fxq 'profile = "observe"' "$CONF" || fail 'The saved configuration enables protection. Stop protection or review the configuration before starting.'
  systemctl enable --now en-horatius-lab.service
  systemctl is-active --quiet en-horatius-lab.service || fail 'Horatius could not start monitoring. Check the service log.'
 fi
-if ((upgrade)); then cleanup_upgrade; fi
 trap - EXIT
 printf 'Horatius beta.1 is installed. Firewall protection is not active yet.\n'
 printf 'To configure protection, run sudo %s setup.\n' "$CTL"

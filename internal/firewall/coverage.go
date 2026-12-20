@@ -73,8 +73,23 @@ func mergeIntervals(intervals []interval) []interval {
 }
 
 func verifyCoverage(objects []map[string]any, policy Policy) error {
-	expected := map[string][]interval{"ai4": nil, "ai6": nil, "protected4": nil, "protected6": nil}
-	for name, ps := range map[string][]netip.Prefix{"ai": policy.AI, "protected": policy.Protected} {
+	return verifySets(objects, map[string][]netip.Prefix{"ai": policy.AI, "protected": policy.Protected, "extended": policy.Extended})
+}
+
+// VerifyExtended includes the exceptions which take precedence over inbound rules.
+func (backend Backend) VerifyExtended(ctx context.Context, prefixes, protected []netip.Prefix) error {
+	objects, err := backend.snapshot(ctx)
+	if err != nil {
+		return err
+	}
+	return verifySets(objects, map[string][]netip.Prefix{"extended": prefixes, "protected": protected})
+}
+
+func verifySets(objects []map[string]any, policies map[string][]netip.Prefix) error {
+	expected := map[string][]interval{}
+	for name, ps := range policies {
+		expected[name+"4"] = nil
+		expected[name+"6"] = nil
 		for _, prefix := range ps {
 			if !prefix.IsValid() || prefix.Addr().Is4In6() {
 				return fmt.Errorf("Invalid policy prefix.")
@@ -184,7 +199,7 @@ func membership(objects []map[string]any, ps []netip.Prefix) error {
 		}
 		name, _ := set["name"].(string)
 		switch name {
-		case "ai4", "ai6", "protected4", "protected6":
+		case "ai4", "ai6", "protected4", "protected6", "extended4", "extended6":
 			intervals, err := setIntervals(set)
 			if err != nil {
 				return err
@@ -196,6 +211,9 @@ func membership(objects []map[string]any, ps []netip.Prefix) error {
 		if _, ok := sets[name]; !ok {
 			return fmt.Errorf("The native set %s is missing.", name)
 		}
+	}
+	for _, suffix := range []string{"4", "6"} {
+		sets["ai"+suffix] = mergeIntervals(append(sets["ai"+suffix], sets["extended"+suffix]...))
 	}
 	for _, prefix := range ps {
 		if !prefix.IsValid() || prefix.Addr().Is4In6() {
@@ -214,7 +232,7 @@ func membership(objects []map[string]any, ps []netip.Prefix) error {
 			}
 		}
 		if !found {
-			return fmt.Errorf("The firewall AI set does not contain all of %s.", prefix)
+			return fmt.Errorf("The permanent inbound policy does not contain all of %s.", prefix)
 		}
 		for _, interval := range sets["protected"+suffix] {
 			if interval.first.Compare(want.last) <= 0 && interval.last.Compare(want.first) >= 0 {

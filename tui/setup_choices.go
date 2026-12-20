@@ -1,12 +1,16 @@
 package main
 
 import (
+	"en-horatius/internal/blocklist"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
+
+var extendedModes = []string{blocklist.Combined, blocklist.Selective, blocklist.None}
+var extendedLabels = []string{"Selected groups + China, Russia and Iran", "Selected groups only", "None"}
 
 type setupOption struct{ title, description string }
 
@@ -39,9 +43,20 @@ func (wizard setupModel) choices() string {
 		options[1].description = "Record findings without blocking."
 		options[2].description = "Keep the current settings."
 	}
+	if !wizard.cfg.AIEnabled {
+		options[0] = setupOption{"1. Configure offline protection", "Use local rules only."}
+	}
+	if wizard.page == "extended" {
+		selected = wizard.extended
+		options = []setupOption{
+			{"1. Selected groups + CN, RU, IR (recommended)", "China, Russia and Iran."},
+			{"2. Selected groups only", "Enabled groups from the local list."},
+			{"3. None", "Skip this additional list."},
+		}
+	}
 	if wizard.page == "actions" {
 		selected = wizard.action
-		options = []setupOption{{"1. Install recommended limits", "Use Horatius defaults."}, {"2. Enter your own limits", "Edit the prefilled values."}, {"3. Disable", "No log-based bans."}}
+		options = []setupOption{{"1. Install recommended limits", "Use Horatius defaults."}, {"2. Custom limits and actions", "Adjust thresholds and bans."}, {"3. Disable", "No log-based bans."}}
 	}
 	if wizard.page == "inference" {
 		selected = wizard.inferenceChoice

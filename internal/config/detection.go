@@ -14,6 +14,7 @@ type Rule struct {
 	Window, Ban            time.Duration
 }
 type Detection struct {
+	BlockBulk, BlockSensitive, BlockPorts                                       bool
 	Identity                                                                    IdentityPolicy
 	Inference                                                                   InferencePolicy
 	Enabled                                                                     bool
@@ -25,7 +26,7 @@ func DefaultDetection() Detection {
 	policy := DefaultInferrence()
 	policy.Enabled, policy.Mode = false, "disable"
 	return Detection{Identity: DefaultIdentity(), Inference: policy, Enabled: true, Enforcement: "automatic",
-		SSH: Rule{true, 5, 0, 0, 5 * time.Minute, time.Hour}, Enumeration: Rule{true, 20, 15, 80, time.Minute, 30 * time.Minute}, Authentication: Rule{true, 10, 0, 0, 5 * time.Minute, time.Hour}, Access: Rule{true, 20, 12, 70, time.Minute, 30 * time.Minute}, PortScan: Rule{true, 15, 15, 0, 30 * time.Second, time.Hour}, Repeat: Rule{true, 3, 0, 0, 24 * time.Hour, 24 * time.Hour}, Bulk: Rule{true, 300, 100, 0, time.Minute, 0}, Sensitive: Rule{true, 3, 3, 0, time.Minute, 0}}
+		SSH: Rule{true, 5, 0, 0, 5 * time.Minute, time.Hour}, Enumeration: Rule{true, 20, 15, 80, time.Minute, 30 * time.Minute}, Authentication: Rule{true, 10, 0, 0, 5 * time.Minute, time.Hour}, Access: Rule{true, 20, 12, 70, time.Minute, 30 * time.Minute}, PortScan: Rule{true, 15, 15, 0, 30 * time.Second, time.Hour}, Repeat: Rule{true, 3, 0, 0, 24 * time.Hour, 24 * time.Hour}, Bulk: Rule{true, 300, 100, 0, time.Minute, 30 * time.Minute}, Sensitive: Rule{true, 3, 3, 0, time.Minute, 30 * time.Minute}}
 
 }
 
@@ -64,23 +65,27 @@ ban_duration = "30m"
 
 [detection.http.bulk_collection]
 enabled = true
+block = false
+ban_duration = "30m"
 minimum_requests = 300
 minimum_unique_paths = 100
 observation_window = "1m"
 
 [detection.http.sensitive_paths]
-# Reports requests for known sensitive files. No automatic restriction.
+# Only block when logs contain verified direct client addresses.
+block = false
+ban_duration = "30m"
 enabled = true
 minimum_requests = 3
 minimum_unique_paths = 3
 observation_window = "1m"
 
 [detection.network.port_scan]
-# Reads local firewall log records. Findings do not cause automatic bans.
+# Spoofed packets can trigger false positives. Blocking affects all inbound ports.
+block = false
 enabled = true
 minimum_unique_ports = 15
 observation_window = "30s"
-# Reserved for future verified network enforcement. This rule only reports.
 ban_duration = "1h"
 
 [detection.repeat_offender]
@@ -137,6 +142,17 @@ func (detection *Detection) setting(key, value string) error {
 	}
 	var err error
 	switch key[index+1:] {
+	case "block":
+		switch rule {
+		case &detection.Bulk:
+			detection.BlockBulk, err = strconv.ParseBool(value)
+		case &detection.Sensitive:
+			detection.BlockSensitive, err = strconv.ParseBool(value)
+		case &detection.PortScan:
+			detection.BlockPorts, err = strconv.ParseBool(value)
+		default:
+			return fmt.Errorf("unsupported block setting %s", key)
+		}
 	case "enabled":
 		rule.Enabled, err = strconv.ParseBool(value)
 	case "maximum_failures", "maximum_errors", "minimum_requests", "maximum_offences":
@@ -181,6 +197,9 @@ func (detection Detection) validate() error {
 		if rule.Count < 1 || rule.Count > 100000 || rule.Unique < 0 || rule.Unique > 100 || rule.Percent < 0 || rule.Percent > 100 || rule.Window < time.Second || rule.Window > 7*24*time.Hour || rule.Ban < 0 || rule.Ban > 7*24*time.Hour {
 			return fmt.Errorf("detection threshold outside supported limits")
 		}
+	}
+	if detection.BlockPorts && detection.PortScan.Ban < time.Second || detection.BlockSensitive && detection.Sensitive.Ban < time.Second || detection.BlockBulk && detection.Bulk.Ban < time.Second {
+		return fmt.Errorf("blocking needs a positive ban duration of at least one second")
 	}
 	if detection.Enumeration.Unique < 1 || detection.Access.Unique < 1 || detection.PortScan.Unique < 2 || detection.Bulk.Unique < 1 || detection.Sensitive.Unique < 1 || detection.Enumeration.Percent < 1 || detection.Access.Percent < 1 {
 		return fmt.Errorf("invalid detection path or percentage threshold")

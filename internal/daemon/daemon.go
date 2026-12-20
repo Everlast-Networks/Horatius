@@ -20,6 +20,7 @@ import (
 	"syscall"
 	"time"
 
+	"en-horatius/internal/blocklist"
 	"en-horatius/internal/config"
 	"en-horatius/internal/detect"
 	"en-horatius/internal/discover"
@@ -162,15 +163,21 @@ func Run(ctx context.Context, cfg config.Config, simulate bool) error {
 	} else {
 		_ = stateDB.Status("firewall", "Live firewall unavailable or simulation active. No live policy check was performed.")
 	}
+	extended, err := blocklist.Prefixes(cfg.Extended)
+	if err != nil {
+		return err
+	}
+	_ = stateDB.Status("extended_blocklist", cfg.Extended)
+	_ = stateDB.Status("extended_prefixes", fmt.Sprint(len(extended)))
 	protected := cfg.Exceptions()
 	var last, nativeDigest [32]byte
 	var nativeVerified bool
 	var applied bool
 	reconcile := func(force bool) bool {
-		ai, err := feeds.ActiveApproved(stateDB, cfg.StaleAge, cfg.ApprovedAI)
-		if !cfg.AIEnabled {
-			ai = nil
-			err = nil
+		var ai []netip.Prefix
+		var err error
+		if cfg.AIEnabled {
+			ai, err = feeds.ActiveApproved(stateDB, cfg.StaleAge, cfg.ApprovedAI)
 		}
 		_ = stateDB.Status("ai_eligible_prefixes", fmt.Sprint(len(ai)))
 		if err != nil {
@@ -241,7 +248,7 @@ func Run(ctx context.Context, cfg config.Config, simulate bool) error {
 				_ = stateDB.Status("firewall_policy_prefixes", "Unavailable")
 				_ = stateDB.Status("firewall", "The installed firewall table could not be checked.")
 			} else {
-				_ = stateDB.Status("firewall_policy_prefixes", fmt.Sprint(len(policy.AI)))
+				_ = stateDB.Status("firewall_policy_prefixes", fmt.Sprint(len(policy.AI)+len(extended)))
 				_ = stateDB.Status("firewall", "Firewall policy applied. Table structure and permanent address sets passed their checks.")
 			}
 		} else {
@@ -375,7 +382,10 @@ func Run(ctx context.Context, cfg config.Config, simulate bool) error {
 	if ssh != "" {
 		_ = stateDB.Status("ssh_health", "Configured. Waiting for the log reader.")
 		startReader(func() {
-			tail(workerCtx, ssh, detect.SSH, obs, func(msg string) { record("IRE", "warning", "ssh_reader", "", msg); _ = stateDB.Status("ssh_health", msg) })
+			tail(workerCtx, ssh, detect.SSH, obs, func(msg string) {
+				record("IRE", "warning", "ssh_reader", "", msg)
+				_ = stateDB.Status("ssh_health", msg)
+			})
 		})
 	} else {
 		if _, err := os.Stat("/run/systemd/journal/socket"); err == nil && discover.Installed("sshd") != "" && discover.Installed("journalctl") != "" {
@@ -405,7 +415,10 @@ func Run(ctx context.Context, cfg config.Config, simulate bool) error {
 		startReader(func() {
 			tail(workerCtx, http, func(line string) (detect.Observation, bool) {
 				return detect.HTTPWithProducts(line, cfg.Detection.Identity.Products)
-			}, obs, func(msg string) { record("IRE", "warning", "http_reader", "", msg); _ = stateDB.Status("http_health", msg) })
+			}, obs, func(msg string) {
+				record("IRE", "warning", "http_reader", "", msg)
+				_ = stateDB.Status("http_health", msg)
+			})
 		})
 	} else {
 		record("IRE", "warning", "unavailable", "", "no combined HTTP access log discovered")
@@ -414,7 +427,7 @@ func Run(ctx context.Context, cfg config.Config, simulate bool) error {
 	_ = stateDB.Status("ssh_log", ssh)
 	_ = stateDB.Status("http_log", http)
 	_ = stateDB.Status("http_source", cfg.HTTPMode)
-	_ = stateDB.Status("bde_health", "Behavioural analysis is running. Bulk collection is reported for review. Access probing follows the HTTP source policy. Behavioural findings alone do not establish AI identity.")
+	_ = stateDB.Status("bde_health", "Behavioural analysis is running. Bulk collection and sensitive file rules follow the HTTP source policy. Behavioural findings alone do not establish AI identity.")
 	engine := detect.NewConfigured(cfg.Detection)
 	identity := detect.NewIdentity(cfg.Detection)
 	inferencePolicy := cfg.Detection.Inference
@@ -613,7 +626,11 @@ func Run(ctx context.Context, cfg config.Config, simulate bool) error {
 	_ = stateDB.Status("network_log", network)
 	_ = stateDB.Status("detector_allowed_ip_ranges", fmt.Sprint(len(cfg.AllowedIPs)))
 	if network != "" && cfg.Detection.Enabled && cfg.Detection.PortScan.Enabled {
-		_ = stateDB.Status("detector_network_policy", "Observation only. Local firewall log coverage is limited.")
+		networkPolicy := "Observation only. Local firewall log coverage is limited."
+		if !simulate && allowRestriction(cfg, "network", "HFR-NET-000001") {
+			networkPolicy = "Port scans can trigger temporary restrictions on all inbound ports. Source addresses may be spoofed."
+		}
+		_ = stateDB.Status("detector_network_policy", networkPolicy)
 		startReader(func() {
 			tail(workerCtx, network, detect.Network, obs, func(msg string) {
 				record("IRE", "warning", "network_reader", "", msg)

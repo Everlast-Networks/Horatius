@@ -7,7 +7,7 @@ import (
 )
 
 func TestNativeCoverageMergedAndDrift(test *testing.T) {
-	const fixture = `[{"set":{"name":"ai4","type":"ipv4_addr","elem":[{"range":["8.8.8.0","8.8.8.255"]}]}},{"set":{"name":"ai6","type":"ipv6_addr","elem":[{"prefix":{"addr":"2001:4860::","len":48}}]}},{"set":{"name":"protected4","type":"ipv4_addr","elem":["192.168.1.2"]}},{"set":{"name":"protected6","type":"ipv6_addr"}}]`
+	const fixture = `[{"set":{"name":"ai4","type":"ipv4_addr","elem":[{"range":["8.8.8.0","8.8.8.255"]}]}},{"set":{"name":"ai6","type":"ipv6_addr","elem":[{"prefix":{"addr":"2001:4860::","len":48}}]}},{"set":{"name":"protected4","type":"ipv4_addr","elem":["192.168.1.2"]}},{"set":{"name":"protected6","type":"ipv6_addr"}},{"set":{"name":"extended4","type":"ipv4_addr"}},{"set":{"name":"extended6","type":"ipv6_addr"}}]`
 	var objects []map[string]any
 	if err := json.Unmarshal([]byte(fixture), &objects); err != nil {
 		test.Fatal(err)

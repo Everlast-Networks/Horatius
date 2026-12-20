@@ -2,6 +2,7 @@ package firewall
 
 import (
 	"context"
+	"en-horatius/internal/blocklist"
 	"fmt"
 	"net"
 	"net/netip"
@@ -143,7 +144,10 @@ func TestNativePacketVerdicts(test *testing.T) {
 			test.Fatalf("%v: %v %s", args, err, output)
 		}
 	}
-	peer := func(args ...string) { test.Helper(); run(append([]string{"nsenter", "-t", pid, "-n", "--"}, args...)...) }
+	peer := func(args ...string) {
+		test.Helper()
+		run(append([]string{"nsenter", "-t", pid, "-n", "--"}, args...)...)
+	}
 	run("ip", "link", "add", "hv0", "type", "veth", "peer", "name", "hv1")
 	run("ip", "link", "set", "hv1", "netns", pid)
 	run("ip", "addr", "add", "198.51.100.1/24", "dev", "hv0")
@@ -187,6 +191,22 @@ func TestNativePacketVerdicts(test *testing.T) {
 	}
 	ping("198.51.100.2", "198.51.100.1", true)
 	ping("2001:db8:1::2", "2001:db8:1::1", true)
+	// Exercise a full snapshot with reserved test addresses on an isolated link.
+	entries, err := blocklist.Prefixes(blocklist.Combined)
+	if err != nil {
+		test.Fatal(err)
+	}
+	local := Policy{Extended: append(entries, policy.AI...), Protected: policy.Protected}
+	if err = backend.Apply(ctx, local, true); err != nil {
+		test.Fatal(err)
+	}
+	ping("198.51.100.2", "198.51.100.1", false)
+	ping("198.51.100.3", "198.51.100.1", true)
+	ping("2001:db8:1::2", "2001:db8:1::1", false)
+	ping("2001:db8:1::3", "2001:db8:1::1", true)
+	if err = backend.Apply(ctx, Policy{}, false); err != nil {
+		test.Fatal(err)
+	}
 	checkOutboundPackets(test, backend, pid, policy)
 	run("ip", "addr", "add", "10.77.1.1/24", "dev", "hv0")
 	peer("ip", "addr", "add", "10.77.1.2/24", "dev", "hv1")

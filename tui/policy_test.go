@@ -92,7 +92,7 @@ func TestVersionAndDestinationChoices(test *testing.T) {
 
 func TestCustomDraft(test *testing.T) {
 	cfg := config.Config{Detection: config.DefaultDetection(), AIEnabled: true, OutboundTCP: []uint16{80, 443}, OutboundUDP: []uint16{443}}
-	wizard := pressSetup(newSetup(cfg), tea.KeyEnter, tea.KeyEnter, tea.KeyLeft, tea.KeyEnter)
+	wizard := pressSetup(newSetup(cfg), tea.KeyEnter, tea.KeyEnter, tea.KeyEnter, tea.KeyLeft, tea.KeyEnter)
 	if wizard.page != "ports" || wizard.portInputs[1].Value() != "443" {
 		test.Fatal(wizard.page)
 	}

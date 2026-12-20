@@ -16,6 +16,7 @@ import (
 	"en-horatius/internal/config"
 	"en-horatius/internal/sqlite"
 	"en-horatius/internal/store"
+
 	"github.com/charmbracelet/bubbles/filepicker"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/spinner"
@@ -89,7 +90,7 @@ type model struct {
 	spin                   spinner.Model
 	view                   viewport.Model
 	page, path             string
-	cfg                      config.Config
+	cfg                    config.Config
 	rows                   [][]string
 	notice                 string
 	width, height          int
@@ -202,7 +203,7 @@ func readRows(cfg config.Config, page, path string, generation uint64) tea.Cmd {
 		case "AI providers":
 			query = "SELECT key,value FROM status WHERE key LIKE 'feed.%.retrieval' OR key LIKE 'feed.%.validation' OR key LIKE 'feed.%.%snapshot_prefixes' ORDER BY key"
 		case "Firewall":
-			query = "SELECT key,value FROM status WHERE key IN ('firewall','firewall_policy_prefixes','firewall_packet_test','ai_eligible_prefixes','profile','status') ORDER BY key"
+			query = "SELECT key,value FROM status WHERE key IN ('firewall','extended_blocklist','extended_prefixes','firewall_policy_prefixes','firewall_packet_test','ai_eligible_prefixes','profile','status') ORDER BY key"
 		case "Detection Engine":
 			query = "SELECT key,value FROM status WHERE key LIKE 'detector_%' OR key IN ('ire_health','bde_health','network_health','network_log','ssh_health','http_health') ORDER BY key"
 		case "Inference statistics", "Training progress":
@@ -364,7 +365,7 @@ func (screenModel model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				switch {
 				case screenModel.cfg.Enforce:
 					screenModel.notice = "Protection is already configured. Check Status."
-				case len(screenModel.cfg.ApprovedAI) == 0 || screenModel.cfg.TrustDatabase == "":
+				case screenModel.cfg.AIEnabled && len(screenModel.cfg.ApprovedAI) == 0 || screenModel.cfg.TrustDatabase == "":
 					screenModel.notice = "No approved snapshot. Run sudo en-horatiusctl setup."
 				case !screenModel.admin:
 					screenModel.notice = "Administrator approval required. Run sudo en-horatiusctl resume."

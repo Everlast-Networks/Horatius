@@ -53,8 +53,8 @@ require_root() { :; }
 lock_deployment() { :; }
 stop_units() { printf 'STOP\n' > "$FIXTURE/stop"; cp -- "$tmp" "$FIXTURE/staged.conf"; exit 77; }
 remove_table() { printf 'Unexpected firewall operation\n' >&2; exit 88; }
-systemctl() { printf 'Unexpected systemctl operation\n' >&2; exit 88; }
-nft() { printf 'Unexpected nft operation\n' >&2; exit 88; }
+systemctl() { if [[ $1 == show ]]; then echo inactive; return; fi; if [[ $1 == stop ]]; then stop_units; fi; printf 'Unexpected systemctl operation\n' >&2; exit 88; }
+nft() { if [[ $* == 'list tables' ]]; then return 0; fi; printf 'Unexpected nft operation\n' >&2; exit 88; }
 systemd-sysusers() { printf 'Unexpected account operation\n' >&2; exit 88; }
 id() { printf '12345\n'; }
 getent() { printf 'en-horatius:x:12345:12345::/:/usr/sbin/nologin\n'; }
@@ -108,5 +108,5 @@ trial('symbolic link configuration', DEFAULT, link=True)
 trial('invalid configuration syntax', DEFAULT.replace('minimum_requests = 20', 'minimum_requests = invalid'))
 trial('invalid state directory', DEFAULT.replace('/var/lib/en-horatius"', '/tmp/unsafe"'))
 trial('service account validation failure', DEFAULT)
-trial('valid configuration and preserved learning policy', DEFAULT.replace('mode = "disable"', 'mode = "learn"').replace('http_source = "observe"', 'http_source = "direct"').replace('candidate_model = ""', 'candidate_model = ""\nmark_model = ""'), expected=['profile = "observe"', 'http_source = "direct"', 'mode = "learn"'])
+trial('valid configuration and preserved learning policy', DEFAULT.replace('mode = "disable"', 'mode = "learn"').replace('http_source = "observe"', 'http_source = "direct"').replace('candidate_model = ""', 'candidate_model = ""\nmark_model = ""'), expected=['profile = "default"', 'http_source = "direct"', 'mode = "learn"'])
 print('PASS: upgrade preflight checks precede service shutdown and preserve the original configuration.')

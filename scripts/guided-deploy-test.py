@@ -5,6 +5,8 @@ The administrator and system services are fixtures. No host configuration,
 accounts, provider requests or firewall operations are involved.
 """
 import os
+import json
+import ipaddress
 from pathlib import Path
 import subprocess
 import tempfile
@@ -83,10 +85,12 @@ runuser() {
         script.write_text(src + '\n')
         script.chmod(0o700)
 
-    def run(name, consent='', fail=False, bad=False):
+    def run(name, consent='', fail=False, bad=False, offline=False):
         """Run a deployment step with the test commands and check the expected exit code."""
         (root / 'consent').write_text(consent+'\n')
         command = [scripts / ('activate.sh' if name == 'resume' else name+'.sh')]
+        if offline:
+            command.append('--offline')
         if name == 'resume':
             command.append('--resume')
         result = subprocess.run(command, capture_output=True, text=True,
@@ -123,4 +127,37 @@ runuser() {
     assert 'outbound_udp_ports = [9443]' in conf.read_text()
     assert 'Live packet testing is a separate check.' not in result.stdout
     assert 'Protection is active.' in result.stdout
+    run('deactivate')
+    data = BASE / "internal/blocklist"
+    countries = json.loads((data / "blocklist_countries.json").read_text())["countries"]
+    groups = json.loads((data / "blocklist_selective.json").read_text())["groups"]
+    selected = [ip for g in groups if g.get("enabled", True) for ip in g["ips"]]
+    combined = selected + [ip for entries in countries.values() for ip in entries]
+
+    def prefix_count(values):
+        previous = None
+        count = 0
+        for entry in sorted(map(ipaddress.ip_network, values),
+                            key=lambda p: (p.version, int(p.network_address), p.prefixlen)):
+            if previous is None or previous.version != entry.version or not entry.subnet_of(previous):
+                count += 1
+                previous = entry
+        return count
+
+    for policy, expected in [('blocklist_countries', prefix_count(combined)),
+                             ('blocklist', prefix_count(selected)), ('none', 0)]:
+        plan.write_text('enforce\ndisable\nobserve automatic on observe off observe bundled week v1 off#extended='
+                        + policy + '\n10.0.0.1/32\napproved_ranges = []\n')
+        saved = conf.read_bytes()
+        run('setup', 'NO', fail=True, offline=True)
+        assert conf.read_bytes() == saved
+        result = run('setup', 'APPLY', offline=True)
+        assert 'retrieving AI provider' not in result.stdout
+        assert f'{expected} prefixes. Provider updates false.' in result.stdout
+        assert f'extended_blocklist = "{policy}"' in conf.read_text()
+        assert 'outbound_policy = "off"' in conf.read_text()
+        run('deactivate')
+        run('resume','RESUME')
+        run('deactivate')
+    print('PASS: all offline choices, cancellation and resume.')
     print('PASS: guided observation, approval, cancellation, deactivation, resume and rollback.')
